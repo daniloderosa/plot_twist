@@ -333,6 +333,7 @@
             peak: "picco",
             heart: "battito",
             photo: "foto",
+            scrollHint: "scorri per far passare il tempo →",
             doneTitle: "Sei cani in dieci minuti",
             stats:
               '<span>picco <span style="color: #5cffa8;">80 bpm</span> sul bracco</span>' +
@@ -356,6 +357,7 @@
             peak: "peak",
             heart: "heart rate",
             photo: "photo",
+            scrollHint: "scroll to let time pass →",
             doneTitle: "Six dogs in ten minutes",
             stats:
               '<span>peak <span style="color: #5cffa8;">80 bpm</span> on the Weimaraner</span>' +
@@ -450,14 +452,13 @@
         }
 
         function geo() {
-          const w = state.w;
-          const compact = w < 700;
+          const vw = state.w;
+          const compact = vw < 700;
           const done = state.phase === "done";
           const want = compact ? (done ? 290 : 340) : done ? 350 : 510;
           const avail = state.hAvail > 40 ? state.hAvail : want;
           const floor = done ? (compact ? 150 : 170) : compact ? 190 : 230;
           const h = Math.round(Math.max(floor, Math.min(want, avail)));
-          const pad = Math.max(26, w * 0.035);
           const mid = h * 0.44;
           const thumb = Math.max(48, Math.round(h * 0.1875));
           // il tracciato scende fino a ~0.12h sotto la linea mediana: il gambo
@@ -466,7 +467,58 @@
             10,
             Math.min(Math.round(h * 0.26), Math.round(h - mid - thumb - 6)),
           );
-          return { w, h, compact, x0: pad, x1: w - pad, mid, lift, thumb };
+
+          if (scrub) {
+            // un minuto occupa abbastanza spazio da tenere separate due foto
+            // adiacenti (i cani più ravvicinati distano un minuto)
+            const pxpm = Math.max(150, thumb + 70);
+            // spazio d'avvio: a scorrimento zero la testina è all'inizio del tracciato
+            const x0 = Math.round(vw * HEAD_FRAC);
+            const x1 = x0 + SPAN * pxpm;
+            // coda: permette alla testina di arrivare in fondo
+            const w = Math.round(x1 + vw * (1 - HEAD_FRAC) + 24);
+            return { w, h, compact, x0, x1, mid, lift, thumb, vw };
+          }
+
+          const pad = Math.max(26, vw * 0.035);
+          return {
+            w: vw,
+            h,
+            compact,
+            x0: pad,
+            x1: vw - pad,
+            mid,
+            lift,
+            thumb,
+            vw,
+          };
+        }
+
+        // ─── MODALITÀ SCORRIMENTO (mobile) ───────────────────────────────────────────
+        // su schermi stretti il tempo non scorre da solo: lo fa avanzare il dito.
+        // la testina di lettura sta a HEAD_FRAC della larghezza visibile, così la
+        // foto che si aggancia resta comodamente in vista e davanti resta il
+        // tracciato non ancora percorso.
+        let scrub = false;
+        const HEAD_FRAC = 0.68;
+
+        function tFromScroll() {
+          const g = geo();
+          const head = R.wrap.scrollLeft + g.vw * HEAD_FRAC;
+          const t = DOM0 + ((head - g.x0) / (g.x1 - g.x0)) * SPAN;
+          return Math.max(DOM0, Math.min(DOM1, t));
+        }
+
+        function freezeScroll() {
+          if (!scrub) return;
+          R.frozenAt = R.wrap.scrollLeft;
+          R.wrap.style.overflowX = "hidden";
+        }
+
+        function unfreezeScroll() {
+          if (!scrub) return;
+          R.wrap.style.overflowX = "auto";
+          if (R.frozenAt != null) R.wrap.scrollLeft = R.frozenAt;
         }
 
         function xOf(m, g) {
@@ -652,7 +704,7 @@
           box.appendChild(
             el(
               "p",
-              "font-size: 16px; line-height: 1.65; color: #dfeee6; max-width: 62ch; margin: 0 0 10px; font-family: 'IBM Plex Mono', monospace;",
+              "font-size: clamp(14px, 1.6vw, 16px); line-height: 1.65; color: #dfeee6; margin: 0 0 10px; font-family: 'IBM Plex Mono', monospace;",
               L("aboutBody"),
             ),
           );
@@ -813,10 +865,24 @@
           bpmRow.append(beat, bpmVal);
           bpmBox.append(bpmLabel, bpmRow);
 
+          const hint = scrub
+            ? el(
+                "span",
+                "font-size: 12px; letter-spacing: 0.08em; color: #ffb03a; opacity: 0.9; transition: opacity 500ms ease;",
+                L("scrollHint"),
+              )
+            : null;
+          if (hint) bpmBox.appendChild(hint);
+
           const wrap = el(
             "div",
-            "position: relative; width: 100%; flex: 1; min-height: 0;",
+            "position: relative; width: 100%; flex: 1; min-height: 0;" +
+              (scrub
+                ? " overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;"
+                : ""),
           );
+          // la pista è larga quanto il tracciato: in modalità scorrimento eccede la vista
+          const track = el("div", "position: relative; width: 100%; height: 100%;");
           const svg = sv("svg", { width: "100%", preserveAspectRatio: "none" });
           svg.style.display = "block";
 
@@ -861,7 +927,8 @@
           gBlip.append(blipLine, blipDot);
 
           svg.append(gGrid, midline, glow, line, gBlip);
-          wrap.appendChild(svg);
+          track.appendChild(svg);
+          wrap.appendChild(track);
           body.append(bpmBox, wrap);
 
           run.append(head, body);
@@ -874,7 +941,9 @@
             clock,
             bpmLabel,
             bpmVal,
+            hint,
             wrap,
+            track,
             svg,
             clipRect,
             gGrid,
@@ -902,7 +971,7 @@
           label.textContent = d.t;
           thumbEl.append(slot, label);
           holder.append(lineEl, thumbEl);
-          R.wrap.appendChild(holder);
+          R.track.appendChild(holder);
           const rec = { d, lineEl, thumbEl };
           markerEls.push(rec);
           placeMarker(rec, g);
@@ -991,15 +1060,15 @@
             "display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: clamp(16px, 3vw, 44px); font-size: 15px; color: #4f6b5e; letter-spacing: 0.06em;",
             L("stats"),
           );
-          stats.appendChild(
-            el(
-              "span",
-              "font-size: 11px; line-height: 1.4; color: #4f6b5e; letter-spacing: 0.02em; max-width: 36ch; text-wrap: pretty;",
-              L("disclaimer"),
-            ),
+
+
+          const pageNote = el(
+            "div",
+            "width: 100%; max-width: 1020px; margin: 0 auto; padding-top: 16px; text-align: right; font-size: 11px; line-height: 1.45; color: #4f6b5e; letter-spacing: 0.02em; font-family: 'IBM Plex Mono', monospace;",
+            L("disclaimer"),
           );
 
-          box.append(titleWrap, grid, stats, challengeFooter());
+          box.append(titleWrap, grid, stats, challengeFooter(), pageNote);
 
           // a partita finita l'orologio è fermo e ridondante: sparisce e tutto risale
           R.head.style.display = "none";
@@ -1161,6 +1230,10 @@
 
           R.svg.setAttribute("height", g.h);
           R.svg.setAttribute("viewBox", "0 0 " + g.w + " " + g.h);
+          if (scrub) {
+            R.track.style.width = g.w + "px";
+            R.svg.setAttribute("width", g.w);
+          }
           R.clipRect.setAttribute("height", g.h);
 
           let grid = "";
@@ -1225,8 +1298,11 @@
           R.bpmLabel.textContent = isDone ? L("peak") : L("bpm");
           R.bpmVal.textContent = isDone ? 80 : Math.round(bpmAt(s.t));
 
-          // avanzamento del tracciato
-          const revealX = Math.max(0, Math.min(g.x1, xOf(s.t, g)));
+          // avanzamento del tracciato: finito il tempo resta tutto disegnato,
+          // così si può tornare indietro e riavanti senza cancellarlo
+          const revealX = isDone
+            ? g.x1
+            : Math.max(0, Math.min(g.x1, xOf(s.t, g)));
           R.clipRect.setAttribute("width", revealX.toFixed(1));
           R.gBlip.style.display = isDone ? "none" : "";
           if (!isDone) {
@@ -1234,6 +1310,8 @@
             R.blipLine.setAttribute("x2", revealX.toFixed(1));
             R.blipDot.setAttribute("cx", revealX.toFixed(1));
           }
+
+          if (R.hint && R.wrap.scrollLeft > 24) R.hint.style.opacity = "0";
 
           // segnaposto mancanti
           while (markerEls.length < s.revealed)
@@ -1324,7 +1402,7 @@
           } else {
             const u = Math.min(1, (elp - ENC.dock) / (ENC.end - ENC.dock));
             const e = u * u;
-            const r = R.wrap ? R.wrap.getBoundingClientRect() : null;
+            const r = R.track ? R.track.getBoundingClientRect() : null;
             const tx = r ? r.left + xOf(dog.m, g) - vw / 2 : 0;
             const ty = r ? r.top + g.mid + g.lift + g.thumb / 2 - vh / 2 : 0;
             spinStyle = {
@@ -1390,8 +1468,13 @@
           const s = state;
           if (s.phase === "play") {
             const dur = Math.max(12, PROPS.playbackSeconds);
-            // partenza rallentata: si capisce cosa si sta guardando prima del primo cane
-            const t = s.t + dt * (SPAN / dur) * (s.t < 0 ? LEAD : 1);
+            // a scorrimento: il tempo non torna indietro, così tornare sui propri
+            // passi non ri-nasconde il tracciato già percorso
+            // altrimenti: partenza rallentata, si capisce cosa si sta guardando
+            // prima del primo cane
+            const t = scrub
+              ? Math.max(s.t, tFromScroll())
+              : s.t + dt * (SPAN / dur) * (s.t < 0 ? LEAD : 1);
             const next = DOGS[s.revealed];
             if (next && t >= next.m) {
               encStart = now;
@@ -1399,6 +1482,7 @@
               s.phase = "enc";
               s.encIdx = s.revealed;
               s.encEl = 0;
+              freezeScroll();
             } else if (t >= DOM1) {
               s.t = DOM1;
               s.phase = "done";
@@ -1412,6 +1496,7 @@
               s.revealed += 1;
               s.encIdx = -1;
               s.encEl = 0;
+              unfreezeScroll();
             } else s.encEl = elp;
           }
           measure();
@@ -1426,6 +1511,7 @@
             typer = null;
           }
           destroyEnc();
+          scrub = window.innerWidth < 700;
           state.phase = "play";
           state.t = DOM0;
           state.revealed = 0;
