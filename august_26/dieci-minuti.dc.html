@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dieci minuti — Giardini Cavour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Condensed:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #05100b; }
+  * { box-sizing: border-box; }
+  a { color: #5cffa8; text-decoration: none; border-bottom: 1px solid rgba(92,255,168,0.35); }
+  a:hover { color: #eafff2; border-bottom-color: #eafff2; }
+  ::selection { background: #ffb03a; color: #05100b; }
+  @keyframes om-beat { 0%,100% {transform:scale(1); opacity:.55} 8% {transform:scale(1.9); opacity:1} 30% {transform:scale(1); opacity:.55} }
+  @keyframes om-rise { 0% {opacity:0; transform:translateY(14px)} 100% {opacity:1; transform:translateY(0)} }
+  @keyframes om-caret { 0%,48% {opacity:1} 49%,100% {opacity:0} }
+  @keyframes om-in { from {opacity:0} to {opacity:1} }
+  @keyframes om-soft { 0% {opacity:0} 34% {opacity:.2} 100% {opacity:0} }
+  @keyframes om-shut-top { 0% {transform:translateY(-101%)} 32% {transform:translateY(0)} 58% {transform:translateY(0)} 100% {transform:translateY(-101%)} }
+  @keyframes om-shut-bot { 0% {transform:translateY(101%)} 32% {transform:translateY(0)} 58% {transform:translateY(0)} 100% {transform:translateY(101%)} }
+  @keyframes om-sweep { 0% {transform:translateY(-100%); opacity:0} 20% {opacity:.5} 100% {transform:translateY(100%); opacity:0} }
+</style>
+</helmet>
+
+<div style="min-height: 100dvh; background: #05100b; color: #dfeee6; font-family: 'IBM Plex Mono', ui-monospace, monospace; position: relative; overflow: hidden;">
+
+  <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
+    <div style="min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: clamp(24px, 5vw, 72px); gap: clamp(28px, 4vh, 46px);">
+      <h1 style="margin: 0; max-width: 20ch; font-family: 'IBM Plex Sans Condensed', 'IBM Plex Mono', sans-serif; font-weight: 700; font-size: clamp(44px, 8.5vw, 118px); line-height: 0.94; letter-spacing: -0.02em; color: #eafff2; text-wrap: balance;">Dieci minuti<br>fermo a guardare</h1>
+
+      <p style="margin: 0; max-width: 62ch; font-size: clamp(15px, 1.45vw, 18px); line-height: 1.75; color: #a9c4b6; white-space: pre-wrap; text-wrap: pretty;"><sc-for list="{{ introChars }}" as="c" hint-placeholder-count="0"><span style="{{ c.st }}">{{ c.ch }}</span></sc-for></p>
+
+      <div style="{{ btnStyle }}">
+        <button type="button" onClick="{{ start }}" style="appearance: none; cursor: pointer; padding: 20px 56px; background: transparent; border: 1px solid #3ddc84; color: #5cffa8; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;" style-hover="background: #0e2418; color: #eafff2; box-shadow: 0 0 40px rgba(61,220,132,0.22);">Inizia</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isRun }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ runStyle }}">
+
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; flex: none;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: clamp(36px, 6.4vw, 78px); line-height: 1; letter-spacing: -0.02em; color: #eafff2; font-variant-numeric: tabular-nums;">{{ clock }}</span>
+        </div>
+      </div>
+
+      <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2vh, 22px); min-height: 0; padding: clamp(12px, 3vh, 34px) 0;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+          <span style="font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: #4f6b5e;">{{ bpmLabel }}</span>
+          <span style="display: flex; align-items: center; gap: 12px;">
+            <span style="width: 9px; height: 9px; border-radius: 50%; background: #5cffa8; box-shadow: 0 0 14px #3ddc84; animation: om-beat 0.92s ease-out infinite;"></span>
+            <span style="font-size: clamp(30px, 4.4vw, 52px); line-height: 1; color: #5cffa8; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">{{ bpm }}</span>
+          </span>
+        </div>
+        <div ref="{{ wrapRef }}" style="position: relative; width: 100%; flex: 1; min-height: 0;">
+          <svg width="100%" height="{{ svgH }}" viewBox="{{ viewBox }}" preserveAspectRatio="none" style="display: block;">
+            <defs>
+              <clipPath id="om-reveal"><rect x="0" y="0" width="{{ revealX }}" height="{{ svgH }}"></rect></clipPath>
+            </defs>
+            <sc-for list="{{ gridV }}" as="g" hint-placeholder-count="0">
+              <line x1="{{ g.x }}" y1="0" x2="{{ g.x }}" y2="{{ svgH }}" stroke="{{ g.color }}" stroke-width="1"></line>
+            </sc-for>
+            <sc-for list="{{ gridH }}" as="g" hint-placeholder-count="0">
+              <line x1="0" y1="{{ g.y }}" x2="{{ svgW }}" y2="{{ g.y }}" stroke="#0f2418" stroke-width="1"></line>
+            </sc-for>
+            <line x1="{{ padL }}" y1="{{ midY }}" x2="{{ padR }}" y2="{{ midY }}" stroke="#1d3b2c" stroke-width="1" stroke-dasharray="2 5"></line>
+            <path d="{{ ecgPath }}" fill="none" stroke="#2fd47a" stroke-width="10" stroke-linejoin="round" opacity="0.16" clip-path="url(#om-reveal)" style="filter: blur(7px);"></path>
+            <path d="{{ ecgPath }}" fill="none" stroke="#5cffa8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#om-reveal)"></path>
+            <sc-for list="{{ ticks }}" as="tk" hint-placeholder-count="0">
+              <text x="{{ tk.x }}" y="{{ tk.y }}" fill="{{ tk.color }}" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.06em" text-anchor="middle">{{ tk.label }}</text>
+            </sc-for>
+            <sc-if value="{{ showBlip }}" hint-placeholder-val="{{ false }}">
+              <line x1="{{ revealX }}" y1="{{ blipTop }}" x2="{{ revealX }}" y2="{{ blipBottom }}" stroke="#5cffa8" stroke-width="1" opacity="0.28"></line>
+              <circle cx="{{ revealX }}" cy="{{ midY }}" r="4" fill="#eafff2" style="filter: drop-shadow(0 0 8px #5cffa8);"></circle>
+            </sc-if>
+          </svg>
+
+          <sc-for list="{{ markers }}" as="mk" hint-placeholder-count="0">
+            <div style="{{ mk.lineStyle }}"></div>
+            <div style="{{ mk.thumbStyle }}">
+              <div onDrop="{{ mk.onDrop }}" onDragOver="{{ mk.onDragOver }}" style="position: relative; width: 100%; height: 100%; border: 1px solid #ffb03a; background: repeating-linear-gradient(135deg, rgba(255,176,58,0.18) 0 6px, rgba(255,176,58,0.04) 6px 12px), #0b1a12; overflow: hidden;">
+                <sc-if value="{{ mk.img }}" hint-placeholder-val="{{ false }}">
+                  <div style="{{ mk.imgStyle }}"></div>
+                </sc-if>
+              </div>
+              <span style="position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: 0.14em; color: #ffb03a; white-space: nowrap;">{{ mk.t }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3vh, 30px); animation: om-rise 700ms ease-out both;">
+          <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2vh, 22px); padding-top: clamp(10px, 2vh, 22px); border-top: 1px solid #17301f;">
+            <h2 style="margin: 0; text-align: center; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 700; font-size: clamp(28px, 4.6vw, 60px); line-height: 0.98; letter-spacing: -0.02em; color: #eafff2;">Sei cani in dieci minuti</h2>
+          </div>
+
+          <div style="width: 100%; max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(292px, 1fr)); gap: 1px; background: #17301f; border: 1px solid #17301f;">
+            <sc-for list="{{ legend }}" as="d" hint-placeholder-count="6">
+              <div style="background: #05100b; padding: 14px 16px; display: flex; gap: 13px; align-items: center;">
+                <div onDrop="{{ d.onDrop }}" onDragOver="{{ d.onDragOver }}" style="position: relative; flex: none; width: 66px; height: 66px; border: 1px solid #3d3524; background: repeating-linear-gradient(135deg, rgba(255,176,58,0.14) 0 6px, rgba(255,176,58,0.03) 6px 12px), #0b1a12; overflow: hidden;">
+                  <sc-if value="{{ d.img }}" hint-placeholder-val="{{ false }}">
+                    <div style="{{ d.imgStyle }}"></div>
+                  </sc-if>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                  <span style="font-size: 11px; color: #ffb03a; letter-spacing: 0.12em;">{{ d.t }} · {{ d.peakLabel }}</span>
+                  <span style="font-size: 14px; color: #dfeee6; line-height: 1.25;">{{ d.breed }}</span>
+                  <span style="font-size: 11px; color: #6f8c7d; line-height: 1.45; text-wrap: pretty;">{{ d.note }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(16px, 3vw, 44px); font-size: 12px; color: #4f6b5e; letter-spacing: 0.06em;">
+            
+            <span>picco <span style="color: #5cffa8;">80 bpm</span> sul bracco</span>
+            <span>uno ogni <span style="color: #dfeee6;">1′40″ (circa)</span></span>
+          </div>
+
+          <button type="button" onClick="{{ replay }}" style="appearance: none; cursor: pointer; padding: 15px 36px; background: transparent; border: 1px solid #3ddc84; color: #5cffa8; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; transition: background 160ms ease, color 160ms ease;" style-hover="background: #0e2418; color: #eafff2;">Rivedi</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ encActive }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden;">
+      <div style="{{ dimStyle }}"></div>
+      <div style="position: absolute; inset: 0; background: #cfeede; animation: om-soft 760ms ease-out both;"></div>
+      <div style="position: absolute; left: 0; right: 0; top: 0; height: 50.5%; background: #05100b; border-bottom: 1px solid #17301f; animation: om-shut-top 1000ms cubic-bezier(0.4,0,0.2,1) both;"></div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 50.5%; background: #05100b; border-top: 1px solid #17301f; animation: om-shut-bot 1000ms cubic-bezier(0.4,0,0.2,1) both;"></div>
+      <div style="position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, rgba(92,255,168,0.14), transparent); height: 40%; animation: om-sweep 1200ms ease-in-out both;"></div>
+
+      <div style="position: absolute; top: 50%; left: 50%; width: 46vmin; height: 10vmin; border: 1px dashed rgba(255,176,58,0.32); border-radius: 50%; transform: translate(-50%, -50%) translateY(15vmin);"></div>
+
+      <div style="{{ spinStyle }}">
+        <div style="position: relative; width: clamp(222px, 46.5vmin, 396px); aspect-ratio: 1; border: 2px solid #ffb03a; background: repeating-linear-gradient(135deg, rgba(255,176,58,0.2) 0 9px, rgba(255,176,58,0.05) 9px 18px), #0b1a12; box-shadow: 0 0 90px rgba(255,176,58,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+          <sc-if value="{{ encImg }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ encImgStyle }}"></div>
+          </sc-if>
+          <sc-if value="{{ encNoImg }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,176,58,0.7);">foto</span>
+          </sc-if>
+        </div>
+      </div>
+
+      <sc-if value="{{ encScene }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; top: clamp(18px, 5vh, 52px); left: clamp(18px, 5vw, 56px); min-width: 218px; border: 1px solid #1d3b2c; background: #071410; padding: 12px 15px; display: flex; flex-direction: column; gap: 9px; animation: om-rise 240ms ease-out both;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px;">
+            <span style="font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase; color: #4f6b5e;">battito</span>
+            <span style="font-size: 17px; color: #5cffa8; font-variant-numeric: tabular-nums;">{{ gaugeBpm }}</span>
+          </div>
+          <div style="position: relative; height: 7px; background: #0f2418; border: 1px solid #17301f;">
+            <div style="{{ gaugeStyle }}"></div>
+          </div>
+        </div>
+
+        <div style="position: absolute; left: 50%; bottom: clamp(18px, 5vh, 52px); transform: translateX(-50%); width: min(880px, 92vw); border: 2px solid #3ddc84; background: #071410; padding: clamp(16px, 2.2vw, 24px) clamp(18px, 2.8vw, 30px); display: flex; flex-direction: column; gap: 9px; box-shadow: 0 0 70px rgba(5,16,11,0.8); animation: om-rise 240ms ease-out both;">
+          <span style="font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #ffb03a;">{{ encTime }}</span>
+          <span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 700; font-size: clamp(22px, 3.4vw, 42px); line-height: 1.1; color: #eafff2; text-wrap: pretty;">{{ encTyped }}<span style="display: inline-block; width: 9px; height: 0.86em; margin-left: 4px; background: #5cffa8; animation: om-caret 0.9s steps(1,end) infinite;"></span></span>
+          <sc-if value="{{ encNoteOn }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; line-height: 1.5; color: #a9c4b6; animation: om-rise 200ms ease-out both;">{{ encNote }}</span>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;playbackSeconds&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:20,&quot;min&quot;:20,&quot;max&quot;:120,&quot;step&quot;:4,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Riproduzione&quot;},&quot;stopMotionSteps&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:18,&quot;min&quot;:6,&quot;max&quot;:40,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Riproduzione&quot;},&quot;showGrid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Aspetto&quot;}}">
+const BASE = 60;
+const DOGS = [
+  { id: 'd1', m: 0,  t: '17:10', breed: 'Jack Russell', peak: 63, appear: 'Un Jack Russell è apparso!', note: 'Piccolo, a strappi, senza guardare nessuno.', photo: 'uploads/jack-russel-terrier-ritratto-razza.png', fit: 'cover' },
+  { id: 'd2', m: 1,  t: '17:11', breed: 'Bracco di Weimar', peak: 80, appear: 'Un Bracco di Weimar è apparso!', note: 'Mi piace molto cane', photo: 'uploads/bracco%20weimar.png.webp' },
+  { id: 'd3', m: 4,  t: '17:14', breed: 'Incrocio marrone', peak: 66, appear: 'Un incrocio marrone è apparso!', note: 'Da identificare.', photo: 'uploads/incrocio.avif', fit: 'cover' },
+  { id: 'd4', m: 6,  t: '17:16', breed: 'Cane lupo, chiaro', peak: 70, appear: 'Un cane lupo chiaro è apparso!', note: 'È un cane grande come piace a me', photo: 'uploads/lupo.png' },
+  { id: 'd5', m: 7,  t: '17:17', breed: 'Nero, peloso', peak: 66, appear: 'Un cane nero e peloso è apparso!', note: 'Media taglia, andatura lenta.', photo: 'uploads/spaniel%20cocker.png' },
+  { id: 'd6', m: 10, t: '17:20', breed: 'Grigio, faccia coperta', peak: 57, appear: 'Un cane grigio dalla faccia coperta è apparso!', note: 'Un cane sotto i 15 chili per me non è un cane...', photo: 'uploads/schnauzer.png' }
+];
+const INTRO = 'La sfida di agosto di Oh Plot! prevedeva di dedicare 10 minuti a osservare e annotare qualsiasi cosa volessimo.\nUn sabato pomeriggio, dalle 17.10 alle 17.20, mi sono seduto su una panchina dei Giardini Cavour di Torino e ho deciso di misurare il mio battito in relazione a dei particolari avvistamenti...';
+const CH_ON = { opacity: 1, transition: 'opacity 320ms ease-out' };
+const CH_OFF = { opacity: 0 };
+const DOM0 = -1.1, DOM1 = 10.4, SPAN = 11.5, LEAD = 0.45;
+const ENC = { spin0: 620, spin1: 1900, scene: 1960, type: 2060, dock: 5300, end: 5900 };
+const DIRS = [
+  { x: 0.36, y: -0.05, sp: -1 },
+  { x: -0.38, y: 0.14, sp: 1 },
+  { x: 0.08, y: -0.44, sp: -1 },
+  { x: -0.32, y: -0.28, sp: 1 },
+  { x: 0.34, y: 0.30, sp: -1 },
+  { x: -0.06, y: 0.46, sp: 1 }
+];
+const STORE = 'ohplot-cani-v1';
+
+class Component extends DCLogic {
+  state = { phase: 'intro', t: DOM0, revealed: 0, encIdx: -1, encEl: 0, w: 1200, imgs: {}, typed: 0 };
+
+  constructor(props) {
+    super(props);
+    this.wrapRef = React.createRef();
+    this.tick = this.tick.bind(this);
+    this.start = this.start.bind(this);
+    this.onResize = this.onResize.bind(this);
+  }
+
+  componentDidMount() {
+    this.onResize();
+    window.addEventListener('resize', this.onResize);
+    try {
+      const raw = window.localStorage.getItem(STORE);
+      if (raw) this.setState({ imgs: JSON.parse(raw) || {} });
+    } catch (e) {}
+    this.typer = setInterval(() => {
+      if (this.state.typed >= INTRO.length) { clearInterval(this.typer); this.typer = null; return; }
+      this.setState((s) => ({ typed: s.typed + 1 }));
+    }, 45);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onResize);
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.typer) clearInterval(this.typer);
+  }
+
+  componentDidUpdate() { this.onResize(); }
+
+  onResize() {
+    const el = this.wrapRef.current;
+    const w = Math.max(320, Math.round(el ? el.clientWidth : window.innerWidth - 80));
+    const hAvail = el ? Math.round(el.clientHeight) : 0;
+    if (w !== this.state.w || Math.abs(hAvail - this.state.hAvail) > 2) this.setState({ w, hAvail });
+  }
+
+  start() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.last = performance.now();
+    this.setState({ phase: 'play', t: DOM0, revealed: 0, encIdx: -1, encEl: 0 });
+    this.raf = requestAnimationFrame(this.tick);
+  }
+
+  tick(now) {
+    const dt = Math.min(50, now - this.last) / 1000;
+    this.last = now;
+    const s = this.state;
+    if (s.phase === 'play') {
+      const dur = Math.max(12, this.props.playbackSeconds ?? 30);
+      // partenza rallentata: si capisce cosa si sta guardando prima del primo cane
+      const t = s.t + dt * (SPAN / dur) * (s.t < 0 ? LEAD : 1);
+      const next = DOGS[s.revealed];
+      if (next && t >= next.m) {
+        this.encStart = now;
+        this.setState({ t: next.m, phase: 'enc', encIdx: s.revealed, encEl: 0 });
+      } else if (t >= DOM1) {
+        this.raf = null;
+        this.setState({ t: DOM1, phase: 'done' });
+        return;
+      } else {
+        this.setState({ t });
+      }
+    } else if (s.phase === 'enc') {
+      const el = now - this.encStart;
+      if (el >= ENC.end) this.setState({ phase: 'play', revealed: s.revealed + 1, encIdx: -1, encEl: 0 });
+      else this.setState({ encEl: el });
+    }
+    this.raf = requestAnimationFrame(this.tick);
+  }
+
+  bpmAt(m) {
+    // variabilità continua attorno alla media, mai piatta
+    let v = BASE + 2.1 * Math.sin(m * 3.7) + 1.2 * Math.sin(m * 11.3 + 1.2) + 0.6 * Math.sin(m * 27.1 + 2.4);
+    for (let i = 0; i < DOGS.length; i++) {
+      const dm = m - DOGS[i].m, a = DOGS[i].peak - BASE;
+      // salita rapida all'avvistamento, rientro esponenziale continuo
+      if (dm < 0) v += a * Math.exp(-(dm * dm) / (2 * 0.17 * 0.17));
+      else v += a * Math.exp(-dm / 0.85);
+    }
+    return v;
+  }
+
+  geo() {
+    const w = this.state.w;
+    const compact = w < 700;
+    const done = this.state.phase === 'done';
+    const want = compact ? (done ? 290 : 340) : (done ? 350 : 510);
+    const avail = this.state.hAvail > 40 ? this.state.hAvail : want;
+    const floor = done ? (compact ? 150 : 170) : (compact ? 190 : 230);
+    const h = Math.round(Math.max(floor, Math.min(want, avail)));
+    const pad = Math.max(26, w * 0.035);
+    const mid = h * 0.44;
+    const lift = Math.round(h * 0.155);
+    const thumb = Math.max(48, Math.round(h * 0.1875));
+    return { w, h, compact, x0: pad, x1: w - pad, mid, lift, thumb, tickY: Math.round(mid + lift + thumb + h * 0.07) };
+  }
+
+  xOf(m, g) { return g.x0 + ((m - DOM0) / SPAN) * (g.x1 - g.x0); }
+
+  path(g) {
+    if (this._pk === g.w + 'x' + g.h) return this._pd;
+    const upm = (g.x1 - g.x0) / SPAN;
+    const ampMax = g.h * 0.36;
+    const mid = g.mid;
+    const bl = (px) => mid + 1.7 * Math.sin(px * 0.012) + 0.8 * Math.sin(px * 0.037);
+    let d = 'M ' + g.x0.toFixed(1) + ' ' + bl(g.x0).toFixed(1);
+    let x = g.x0, guard = 0;
+    while (x < g.x1 && guard++ < 3000) {
+      const m = DOM0 + ((x - g.x0) / (g.x1 - g.x0)) * SPAN;
+      const bpm = this.bpmAt(m);
+      // densità e ampiezza fortemente non lineari: 58 bpm ≈ sparso e basso, 80 bpm ≈ fitto e altissimo
+      const q = Math.max(0, Math.min(1.06, (bpm - 55) / 25));
+      const s = upm / (1.7 + 9.2 * Math.pow(q, 1.5));
+      const a = ampMax * Math.max(0.22, Math.min(1, 0.26 + 0.74 * Math.pow(q, 1.35)));
+      const L = (dx, y) => { d += ' L ' + (x + dx).toFixed(1) + ' ' + y.toFixed(1); };
+      const Q = (cx, cy, ex, ey) => { d += ' Q ' + (x + cx).toFixed(1) + ' ' + cy.toFixed(1) + ' ' + (x + ex).toFixed(1) + ' ' + ey.toFixed(1); };
+      L(0.24 * s, bl(x + 0.24 * s));
+      Q(0.31 * s, bl(x + 0.31 * s) - a * 0.15, 0.38 * s, bl(x + 0.38 * s));
+      L(0.45 * s, bl(x + 0.45 * s));
+      L(0.485 * s, bl(x + 0.485 * s) + a * 0.13);
+      L(0.535 * s, bl(x + 0.535 * s) - a);
+      L(0.59 * s, bl(x + 0.59 * s) + a * 0.33);
+      L(0.635 * s, bl(x + 0.635 * s));
+      L(0.70 * s, bl(x + 0.70 * s));
+      Q(0.80 * s, bl(x + 0.80 * s) - a * 0.28, 0.90 * s, bl(x + 0.90 * s));
+      L(s, bl(x + s));
+      x += s;
+    }
+    this._pk = g.w + 'x' + g.h;
+    this._pd = d;
+    return d;
+  }
+
+  putImg(id, file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      const imgs = Object.assign({}, this.state.imgs, { [id]: fr.result });
+      this.setState({ imgs });
+      try { window.localStorage.setItem(STORE, JSON.stringify(imgs)); } catch (e) {}
+    };
+    fr.readAsDataURL(file);
+  }
+
+  dropHandlers(id) {
+    return {
+      onDragOver: (e) => e.preventDefault(),
+      onDrop: (e) => {
+        e.preventDefault();
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        this.putImg(id, f);
+      }
+    };
+  }
+
+  pic(id) {
+    const d = DOGS.find((x) => x.id === id);
+    return this.state.imgs[id] || (d && d.photo) || null;
+  }
+
+  bg(id) {
+    const url = this.pic(id);
+    if (!url) return { display: 'none' };
+    const d = DOGS.find((x) => x.id === id);
+    const fit = this.state.imgs[id] ? 'cover' : (d && d.fit) || 'contain';
+    const bgColor = this.state.imgs[id] ? '#f1eee8' : (d && d.bgColor) || '#f1eee8';
+    return { position: 'absolute', inset: 0, backgroundImage: 'url("' + url + '")', backgroundSize: fit, backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: bgColor };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const g = this.geo();
+    const isIntro = s.phase === 'intro';
+    const isDone = s.phase === 'done';
+    const showGrid = this.props.showGrid ?? true;
+    const steps = Math.max(6, this.props.stopMotionSteps ?? 18);
+
+    const tc = Math.min(10, s.t);
+    const mm = Math.min(20, 10 + Math.floor(tc));
+    const ss = Math.floor((tc - Math.floor(tc)) * 60);
+    const introChars = [];
+    if (isIntro) for (let i = 0; i < INTRO.length; i++) introChars.push({ ch: INTRO[i], st: i < s.typed ? CH_ON : CH_OFF });
+
+    const gridV = [], gridH = [], ticks = [];
+    if (showGrid) {
+      const step = (g.x1 - g.x0) / (SPAN * 4);
+      for (let i = 0; i <= SPAN * 4; i++) gridV.push({ x: +(g.x0 + i * step).toFixed(1), color: i % 4 === 0 ? '#173a26' : '#0e2216' });
+      for (let y = g.h % 34; y < g.h; y += 34) gridH.push({ y });
+    }
+    for (let i = 0; i <= 10; i++) {
+      if (g.compact && i % 2 !== 0) continue;
+      ticks.push({ x: +this.xOf(i, g).toFixed(1), y: g.tickY, label: '17:' + (10 + i), color: s.t >= i ? '#6f8c7d' : '#2c4636' });
+    }
+
+    const thumb = g.thumb, lift = g.lift;
+    const markers = DOGS.slice(0, s.revealed).map((d) => {
+      const x = this.xOf(d.m, g);
+      const top = g.mid + lift;
+      return Object.assign({}, d, {
+        img: this.pic(d.id),
+        imgStyle: this.bg(d.id),
+        lineStyle: { position: 'absolute', left: x + 'px', top: g.mid + 'px', width: '1px', height: lift + 'px', background: 'linear-gradient(to bottom, rgba(255,176,58,0.15), #ffb03a)' },
+        thumbStyle: { position: 'absolute', left: x + 'px', top: top + 'px', width: thumb + 'px', height: thumb + 'px', transform: 'translateX(-50%)' }
+      }, this.dropHandlers(d.id));
+    });
+
+    const legend = DOGS.map((d) => Object.assign({}, d, {
+      img: this.pic(d.id),
+      imgStyle: this.bg(d.id),
+      peakLabel: d.peak + ' bpm'
+    }, this.dropHandlers(d.id)));
+
+    const encActive = s.phase === 'enc';
+    const dog = encActive ? DOGS[s.encIdx] : null;
+    let spinStyle = { position: 'absolute', top: '50%', left: '50%' };
+    let dimStyle = { position: 'absolute', inset: 0, background: 'rgba(5,16,11,0)' };
+    let encScene = false, typedChars = 0, gauge = BASE;
+    if (encActive) {
+      const el = s.encEl;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const y0 = -vh * 0.075;
+      dimStyle = { position: 'absolute', inset: 0, background: 'rgba(5,16,11,' + (0.95 * Math.min(1, el / 500)).toFixed(3) + ')' };
+      const k = Math.floor(el / 110);
+      const base = 'translate(-50%, -50%) ';
+      const dir = DIRS[s.encIdx % DIRS.length];
+      if (el < ENC.spin1) {
+        const u = Math.min(1, Math.max(0, Math.floor((el - ENC.spin0) / ((ENC.spin1 - ENC.spin0) / steps)) / (steps - 1)));
+        const e = 1 - Math.pow(1 - u, 2.4);
+        const rot = Math.round((dir.sp * 680 * (1 - e)) / 20) * 20;
+        const sc = 0.16 + 0.84 * e;
+        spinStyle = { position: 'absolute', top: '50%', left: '50%', transform: base + 'translate(' + ((1 - e) * vw * dir.x).toFixed(1) + 'px,' + (y0 + (1 - e) * vh * dir.y).toFixed(1) + 'px) rotate(' + rot + 'deg) scale(' + sc.toFixed(3) + ')', opacity: el < ENC.spin0 ? 0 : 1 };
+      } else if (el < ENC.dock) {
+        spinStyle = { position: 'absolute', top: '50%', left: '50%', transform: base + 'translate(0px,' + y0.toFixed(1) + 'px) rotate(' + (k % 2 ? 1.2 : -1.2) + 'deg)' };
+      } else {
+        const u = Math.min(1, (el - ENC.dock) / (ENC.end - ENC.dock));
+        const e = u * u;
+        const r = this.wrapRef.current ? this.wrapRef.current.getBoundingClientRect() : null;
+        const tx = r ? (r.left + this.xOf(dog.m, g) - vw / 2) : 0;
+        const ty = r ? (r.top + g.mid + lift + thumb / 2 - vh / 2) : 0;
+        spinStyle = { position: 'absolute', top: '50%', left: '50%', transform: base + 'translate(' + (tx * e).toFixed(1) + 'px,' + (y0 * (1 - e) + ty * e).toFixed(1) + 'px) rotate(' + Math.round(dir.sp * 160 * e / 20) * 20 + 'deg) scale(' + (1 - 0.84 * e).toFixed(3) + ')', opacity: (1 - u * 0.55).toFixed(2) };
+      }
+      encScene = el >= ENC.scene && el < ENC.dock + 220;
+      typedChars = Math.max(0, Math.floor((el - ENC.type) / 26));
+      const gu = Math.min(1, Math.max(0, (el - ENC.scene) / 700));
+      gauge = BASE + (dog.peak - BASE) * gu;
+    }
+    const gaugePct = Math.max(4, Math.min(100, ((gauge - 40) / 55) * 100));
+
+    return {
+      isIntro, isRun: !isIntro, isDone,
+      runStyle: { height: '100dvh', display: 'flex', flexDirection: 'column', padding: 'clamp(16px, 3vw, 44px)', gap: 'clamp(14px, 2vh, 26px)', overflowY: isDone ? 'auto' : 'hidden' },
+      introChars,
+      btnStyle: { opacity: s.typed >= INTRO.length ? 1 : 0, pointerEvents: s.typed >= INTRO.length ? 'auto' : 'none', transition: 'opacity 900ms ease-out' },
+      start: this.start, replay: this.start,
+      wrapRef: this.wrapRef,
+      clock: '17:' + (mm < 10 ? '0' + mm : mm) + ':' + (ss < 10 ? '0' + ss : ss),
+      bpm: isDone ? 80 : Math.round(this.bpmAt(s.t)),
+      bpmLabel: isDone ? 'picco' : 'bpm',
+      svgW: g.w, svgH: g.h, viewBox: '0 0 ' + g.w + ' ' + g.h,
+      midY: +g.mid.toFixed(1), padL: +g.x0.toFixed(1), padR: +g.x1.toFixed(1),
+      blipTop: 0, blipBottom: g.h,
+      ecgPath: this.path(g),
+      revealX: +Math.max(0, Math.min(g.x1, this.xOf(s.t, g))).toFixed(1),
+      showBlip: !isDone,
+      gridV, gridH, ticks, markers, legend,
+      encActive, spinStyle, dimStyle, encScene,
+      encImg: dog ? this.pic(dog.id) : null,
+      encImgStyle: dog ? this.bg(dog.id) : { display: 'none' },
+      encNoImg: dog ? !this.pic(dog.id) : false,
+      encTime: dog ? dog.t : '',
+      encTyped: dog ? dog.appear.slice(0, typedChars) : '',
+      encNote: dog ? dog.note : '',
+      encNoteOn: dog ? typedChars >= dog.appear.length : false,
+      gaugeBpm: Math.round(gauge),
+      gaugeStyle: { position: 'absolute', left: 0, top: 0, bottom: 0, width: gaugePct.toFixed(1) + '%', background: gauge >= BASE ? '#5cffa8' : '#6f8c7d', transition: 'width 120ms linear' }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

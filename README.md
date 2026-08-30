@@ -1,0 +1,40 @@
+# plot_twist
+
+Le mie risposte a **Oh, plot!**, la sfida mensile di dataviz di
+[Plot Twist Dataviz Lab](https://www.instagram.com/plottwist_datavizlab/).
+
+Una cartella per ogni mese, ogni cartella è una pagina statica autonoma.
+
+| Mese | Progetto | Tema |
+| --- | --- | --- |
+| Agosto 2026 | [Dieci minuti fermo a osservare](august_26/) | people watching |
+
+## Agosto 2026 — Dieci minuti fermo a osservare
+
+Dieci minuti su una panchina dei Giardini Cavour di Torino, dalle 17.10 alle
+17.20, con il battito cardiaco misurato in relazione agli avvistamenti di cani.
+Il tracciato scorre in tempo reale: a ogni cane l'animazione si ferma, la foto
+entra in stop-motion e poi si aggancia alla timeline.
+
+Interfaccia in italiano e inglese. Le foto dei cani si possono sostituire
+trascinando un'immagine su una qualsiasi anteprima: la sostituzione resta salvata
+nel browser (`localStorage`).
+
+Nessuna dipendenza, nessun build step: HTML, CSS e JavaScript vanilla.
+`dieci-minuti.dc.html` è il canvas Claude Design da cui è partito il progetto,
+conservato come sorgente (non è la pagina da aprire).
+
+## Sviluppo in locale
+
+Serve un server statico — aprendo i file con `file://` le foto non si caricano.
+
+```bash
+python3 -m http.server 8000
+```
+
+Poi apri <http://localhost:8000>.
+
+## Pubblicazione
+
+Il sito è pubblicato con GitHub Pages dal branch `main`, cartella `/ (root)`.
+Il file `.nojekyll` disattiva l'elaborazione Jekyll, che non serve.

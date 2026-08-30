@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plot Twist — le sfide di Oh, plot!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #05100b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-height: 100dvh;
+        color: #dfeee6;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        display: flex;
+        flex-direction: column;
+        padding: clamp(24px, 5vw, 72px);
+      }
+      .kicker {
+        font-size: clamp(12px, 2.6vw, 14px);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #4f6b5e;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(32px, 5vh, 56px);
+        max-width: 900px;
+      }
+      h1 {
+        margin: 0;
+        font-family: "IBM Plex Sans Condensed", sans-serif;
+        font-weight: 700;
+        font-size: clamp(44px, 8vw, 104px);
+        line-height: 0.94;
+        letter-spacing: -0.02em;
+        color: #eafff2;
+      }
+      .lede {
+        margin: 0;
+        max-width: 60ch;
+        font-size: clamp(15px, 1.7vw, 19px);
+        line-height: 1.7;
+        color: #a9c4b6;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        background: #17301f;
+        border: 1px solid #17301f;
+      }
+      a.entry {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 18px;
+        padding: 20px 22px;
+        background: #05100b;
+        text-decoration: none;
+        color: inherit;
+        transition: background 140ms ease;
+      }
+      a.entry:hover {
+        background: #0b1a12;
+      }
+      .when {
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #ffb03a;
+        flex: none;
+        min-width: 11ch;
+      }
+      .what {
+        font-size: 20px;
+        color: #eafff2;
+      }
+      .theme {
+        font-size: 14px;
+        color: #6f8c7d;
+      }
+      footer {
+        margin-top: clamp(32px, 6vh, 64px);
+        font-size: 13px;
+        color: #4f6b5e;
+        line-height: 1.6;
+      }
+      footer a {
+        color: #dfeee6;
+        text-decoration: none;
+        border-bottom: 1px solid #17301f;
+      }
+      footer a:hover {
+        color: #eafff2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="kicker">
+      Oh, plot! · Una sfida di Plot Twist Dataviz Lab
+    </div>
+
+    <main>
+      <div>
+        <h1>Plot Twist</h1>
+        <p class="lede">
+          Le mie risposte a <b>Oh, plot!</b>, la sfida mensile di dataviz di
+          Plot Twist Dataviz Lab. Una cartella per ogni mese.
+        </p>
+      </div>
+
+      <ul>
+        <li>
+          <a class="entry" href="august_26/">
+            <span class="when">Agosto 2026</span>
+            <span class="what">Dieci minuti fermo a osservare</span>
+            <span class="theme">tema: people watching</span>
+          </a>
+        </li>
+      </ul>
+    </main>
+
+    <footer>
+      Plot Twist Dataviz Lab è un progetto a guida femminile aperto a tutte e
+      tutti ·
+      <a
+        href="https://www.instagram.com/plottwist_datavizlab/"
+        target="_blank"
+        rel="noopener"
+        >@plottwist_datavizlab</a
+      >
+    </footer>
+  </body>
+</html>

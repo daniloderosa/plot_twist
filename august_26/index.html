@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>Dieci minuti — Giardini Cavour</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #05100b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      a {
+        color: #5cffa8;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(92, 255, 168, 0.35);
+      }
+      a:hover {
+        color: #eafff2;
+        border-bottom-color: #eafff2;
+      }
+      ::selection {
+        background: #ffb03a;
+        color: #05100b;
+      }
+      @keyframes om-beat {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.55;
+        }
+        8% {
+          transform: scale(1.9);
+          opacity: 1;
+        }
+        30% {
+          transform: scale(1);
+          opacity: 0.55;
+        }
+      }
+      @keyframes om-rise {
+        0% {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes om-caret {
+        0%,
+        48% {
+          opacity: 1;
+        }
+        49%,
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes om-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes om-soft {
+        0% {
+          opacity: 0;
+        }
+        34% {
+          opacity: 0.2;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes om-shut-top {
+        0% {
+          transform: translateY(-101%);
+        }
+        32% {
+          transform: translateY(0);
+        }
+        58% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(-101%);
+        }
+      }
+      @keyframes om-shut-bot {
+        0% {
+          transform: translateY(101%);
+        }
+        32% {
+          transform: translateY(0);
+        }
+        58% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(101%);
+        }
+      }
+      @keyframes om-rise-x {
+        0% {
+          opacity: 0;
+          transform: translateX(-50%) translateY(14px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+      }
+      @keyframes om-sweep {
+        0% {
+          transform: translateY(-100%);
+          opacity: 0;
+        }
+        20% {
+          opacity: 0.5;
+        }
+        100% {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+      }
+
+      .om-btn {
+        appearance: none;
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid #3ddc84;
+        color: #5cffa8;
+        font-family: "IBM Plex Mono", monospace;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        transition:
+          background 160ms ease,
+          color 160ms ease,
+          box-shadow 160ms ease;
+      }
+      .om-btn:hover {
+        background: #0e2418;
+        color: #eafff2;
+        box-shadow: 0 0 40px rgba(61, 220, 132, 0.22);
+      }
+      .om-btn--start {
+        padding: 22px 60px;
+        font-size: 16px;
+      }
+
+      .om-slot {
+        position: relative;
+        overflow: hidden;
+        background:
+          repeating-linear-gradient(
+            135deg,
+            rgba(255, 176, 58, 0.18) 0 6px,
+            rgba(255, 176, 58, 0.04) 6px 12px
+          ),
+          #0b1a12;
+      }
+      .om-slot--drag {
+        outline: 2px solid #5cffa8;
+        outline-offset: -2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="app"
+      style="
+        min-height: 100dvh;
+        background: #05100b;
+        color: #dfeee6;
+        font-family: &quot;IBM Plex Mono&quot;, ui-monospace, monospace;
+        position: relative;
+        overflow: hidden;
+      "
+    ></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // ─── DATI ────────────────────────────────────────────────────────────────────
+        const BASE = 60;
+        const DOGS = [
+          {
+            id: "d1",
+            m: 0,
+            t: "17:10",
+            peak: 63,
+            breed: { it: "Jack Russell", en: "Jack Russell" },
+            appear: {
+              it: "Un Jack Russell è apparso!",
+              en: "A Jack Russell appeared!",
+            },
+            note: {
+              it: "Bel cane, però ne conoscevo uno ed era totalmente pazzo.",
+              en: "Nice dog, though I knew one once and it was completely mad.",
+            },
+            photo: "uploads/jack-russell-ritratto.png",
+            fit: "cover",
+          },
+          {
+            id: "d2",
+            m: 1,
+            t: "17:11",
+            peak: 80,
+            breed: { it: "Bracco di Weimar", en: "Weimaraner" },
+            appear: {
+              it: "Compare un Bracco di Weimar!",
+              en: "A Weimaraner shows up!",
+            },
+            note: {
+              it: "Tempo fa mi dissero che gli assomigliavo, forse perché entrambi abbiamo splendidi occhi azzurri?",
+              en: "Someone once told me I looked like one — maybe because we both have lovely blue eyes?",
+            },
+            photo: "uploads/bracco-weimar.webp",
+          },
+          {
+            id: "d3",
+            m: 4,
+            t: "17:14",
+            peak: 66,
+            breed: { it: "Incrocio marrone", en: "Brown mongrel" },
+            appear: {
+              it: "Un incrocio marrone è apparso!",
+              en: "A brown mongrel appeared!",
+            },
+            note: {
+              it: "Da lontano non ho riconosciuto la razza, mi perdonerete. Sembrava molto simpatico però",
+              en: "From that far I couldn't make out the breed, forgive me. It looked very friendly though",
+            },
+            photo: "uploads/incrocio.avif",
+            fit: "cover",
+          },
+          {
+            id: "d4",
+            m: 6,
+            t: "17:16",
+            peak: 70,
+            breed: { it: "Cane lupo", en: "Wolfdog" },
+            appear: { it: "Guarda, un cane lupo!", en: "Look, a wolfdog!" },
+            note: {
+              it: "Più i cani sono grandi meglio è",
+              en: "The bigger the dog, the better",
+            },
+            photo: "uploads/lupo.png",
+          },
+          {
+            id: "d5",
+            m: 7,
+            t: "17:17",
+            peak: 66,
+            breed: { it: "Spaniel nero", en: "Black spaniel" },
+            appear: { it: "Appare uno Spaniel!", en: "A Spaniel appears!" },
+            note: {
+              it: "Cane da città, e per questo non mi piace",
+              en: "A city dog, and that is why I don't like it",
+            },
+            photo: "uploads/spaniel-cocker.png",
+          },
+          {
+            id: "d6",
+            m: 10,
+            t: "17:20",
+            peak: 57,
+            breed: { it: "Schnauzer grigio", en: "Grey Schnauzer" },
+            appear: {
+              it: "Uno Schnauzer irrompe in città!",
+              en: "A Schnauzer bursts into town!",
+            },
+            note: {
+              it: "Ribadisco, un cane sotto i 15 chili per me non è un cane...",
+              en: "I'll say it again: under 15 kilos, to me that is not a dog...",
+            },
+            photo: "uploads/schnauzer.png",
+          },
+        ];
+        const DOM0 = -1.1,
+          DOM1 = 10.4,
+          SPAN = 11.5,
+          LEAD = 0.45;
+        const ENC = {
+          spin0: 620,
+          spin1: 1900,
+          scene: 1960,
+          type: 2060,
+          dock: 5300,
+          end: 5900,
+        };
+        const DIRS = [
+          { x: 0.36, y: -0.05, sp: -1 },
+          { x: -0.38, y: 0.14, sp: 1 },
+          { x: 0.08, y: -0.44, sp: -1 },
+          { x: -0.32, y: -0.28, sp: 1 },
+          { x: 0.34, y: 0.3, sp: -1 },
+          { x: -0.06, y: 0.46, sp: 1 },
+        ];
+        const STORE = "ohplot-cani-v1";
+
+        // ─── TESTI: italiano e inglese ───────────────────────────────────────────────
+        // intestazione e footer ripresi da oh-plot-june26
+        const T = {
+          it: {
+            challenge: "Oh, plot! · Una sfida di Plot Twist Dataviz Lab",
+            theme: "Agosto 2026",
+            heroTitle: "Dieci minuti<br>fermo a osservare",
+            intro:
+              "La sfida di agosto di Oh Plot! prevedeva di dedicare 10 minuti a osservare e annotare qualsiasi cosa volessimo.\nUn sabato pomeriggio, dalle 17.10 alle 17.20, mi sono seduto su una panchina dei Giardini Cavour di Torino e ho deciso di misurare il mio battito in relazione a dei particolari avvistamenti...",
+            start: "Inizia",
+            bpm: "bpm",
+            peak: "picco",
+            heart: "battito",
+            photo: "foto",
+            doneTitle: "Sei cani in dieci minuti",
+            stats:
+              '<span>picco <span style="color: #5cffa8;">80 bpm</span> sul bracco</span>' +
+              '<span>uno ogni <span style="color: #dfeee6;">1′40″ (circa)</span></span>',
+            disclaimer:
+              "*i miei battiti potrebbero essere stati modificati per il bene di questa data viz :)",
+            aboutBody:
+              '<b>Oh, plot!</b> è la sfida mensile di dataviz organizzata da <b>Plot Twist Dataviz Lab</b>.<br>La sfida di agosto 2026 ha come tema <b>"people watching".</b>',
+            aboutCredit:
+              "Plot Twist Dataviz Lab è un progetto a guida femminile aperto a tutte e tutti",
+            aboutInsta: "Seguilo su Instagram",
+          },
+          en: {
+            challenge: "Oh, plot! · A challenge by Plot Twist Dataviz Lab",
+            theme: "August 2026",
+            heroTitle: "Ten minutes<br>sitting and watching",
+            intro:
+              "Oh Plot!'s August challenge asked us to spend 10 minutes observing and noting down whatever we liked.\nOne Saturday afternoon, from 5.10 to 5.20 pm, I sat on a bench in the Giardini Cavour in Turin and decided to measure my heart rate against one particular kind of sighting...",
+            start: "Start",
+            bpm: "bpm",
+            peak: "peak",
+            heart: "heart rate",
+            photo: "photo",
+            doneTitle: "Six dogs in ten minutes",
+            stats:
+              '<span>peak <span style="color: #5cffa8;">80 bpm</span> on the Weimaraner</span>' +
+              '<span>one every <span style="color: #dfeee6;">1′40″ (about)</span></span>',
+            disclaimer:
+              "*my heart rate may have been tweaked for the good of this data viz :)",
+            aboutBody:
+              '<b>Oh, plot!</b> is the monthly dataviz challenge organised by <b>Plot Twist Dataviz Lab</b>.<br>The August 2026 challenge theme is <b>"people watching".</b>',
+            aboutCredit:
+              "Plot Twist Dataviz Lab is a women-led project open to everyone",
+            aboutInsta: "Follow it on Instagram",
+          },
+        };
+        const INSTA_URL = "https://www.instagram.com/plottwist_datavizlab/";
+
+        let lang = "it";
+        function L(k) {
+          return T[lang][k];
+        }
+        function tx(o) {
+          return o[lang];
+        }
+
+        // props del canvas, con i default dichiarati nel .dc.html
+        const PROPS = {
+          playbackSeconds: 20,
+          stopMotionSteps: 18,
+          showGrid: true,
+        };
+
+        // ─── STATO ───────────────────────────────────────────────────────────────────
+        const state = {
+          phase: "intro",
+          t: DOM0,
+          revealed: 0,
+          encIdx: -1,
+          encEl: 0,
+          w: 1200,
+          hAvail: 0,
+          imgs: {},
+          typed: 0,
+        };
+        let raf = null,
+          last = 0,
+          encStart = 0,
+          typer = null;
+
+        try {
+          const raw = window.localStorage.getItem(STORE);
+          if (raw) state.imgs = JSON.parse(raw) || {};
+        } catch (e) {}
+
+        // ─── UTILITÀ DOM ─────────────────────────────────────────────────────────────
+        const SVGNS = "http://www.w3.org/2000/svg";
+        function el(tag, style, html) {
+          const n = document.createElement(tag);
+          if (style) n.style.cssText = style;
+          if (html != null) n.innerHTML = html;
+          return n;
+        }
+        function sv(tag, attrs) {
+          const n = document.createElementNS(SVGNS, tag);
+          if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+          return n;
+        }
+        function kebab(k) {
+          return k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+        }
+        function toCss(obj) {
+          let s = "";
+          for (const k in obj) s += kebab(k) + ":" + obj[k] + ";";
+          return s;
+        }
+        const app = document.getElementById("app");
+
+        // ─── MODELLO ─────────────────────────────────────────────────────────────────
+        function bpmAt(m) {
+          // variabilità continua attorno alla media, mai piatta
+          let v =
+            BASE +
+            2.1 * Math.sin(m * 3.7) +
+            1.2 * Math.sin(m * 11.3 + 1.2) +
+            0.6 * Math.sin(m * 27.1 + 2.4);
+          for (let i = 0; i < DOGS.length; i++) {
+            const dm = m - DOGS[i].m,
+              a = DOGS[i].peak - BASE;
+            // salita rapida all'avvistamento, rientro esponenziale continuo
+            if (dm < 0) v += a * Math.exp(-(dm * dm) / (2 * 0.17 * 0.17));
+            else v += a * Math.exp(-dm / 0.85);
+          }
+          return v;
+        }
+
+        function geo() {
+          const w = state.w;
+          const compact = w < 700;
+          const done = state.phase === "done";
+          const want = compact ? (done ? 290 : 340) : done ? 350 : 510;
+          const avail = state.hAvail > 40 ? state.hAvail : want;
+          const floor = done ? (compact ? 150 : 170) : compact ? 190 : 230;
+          const h = Math.round(Math.max(floor, Math.min(want, avail)));
+          const pad = Math.max(26, w * 0.035);
+          const mid = h * 0.44;
+          const thumb = Math.max(48, Math.round(h * 0.1875));
+          // il tracciato scende fino a ~0.12h sotto la linea mediana: il gambo
+          // deve portare foto ed etichetta sotto quella quota, senza uscire dall'area
+          const lift = Math.max(
+            10,
+            Math.min(Math.round(h * 0.26), Math.round(h - mid - thumb - 6)),
+          );
+          return { w, h, compact, x0: pad, x1: w - pad, mid, lift, thumb };
+        }
+
+        function xOf(m, g) {
+          return g.x0 + ((m - DOM0) / SPAN) * (g.x1 - g.x0);
+        }
+
+        let _pk = null,
+          _pd = "";
+        function path(g) {
+          if (_pk === g.w + "x" + g.h) return _pd;
+          const upm = (g.x1 - g.x0) / SPAN;
+          const ampMax = g.h * 0.36;
+          const mid = g.mid;
+          const bl = (px) =>
+            mid + 1.7 * Math.sin(px * 0.012) + 0.8 * Math.sin(px * 0.037);
+          let d = "M " + g.x0.toFixed(1) + " " + bl(g.x0).toFixed(1);
+          let x = g.x0,
+            guard = 0;
+          while (x < g.x1 && guard++ < 3000) {
+            const m = DOM0 + ((x - g.x0) / (g.x1 - g.x0)) * SPAN;
+            const bpm = bpmAt(m);
+            // densità e ampiezza fortemente non lineari: 58 bpm ≈ sparso e basso, 80 bpm ≈ fitto e altissimo
+            const q = Math.max(0, Math.min(1.06, (bpm - 55) / 25));
+            const s = upm / (1.7 + 9.2 * Math.pow(q, 1.5));
+            const a =
+              ampMax *
+              Math.max(0.22, Math.min(1, 0.26 + 0.74 * Math.pow(q, 1.35)));
+            const L = (dx, y) => {
+              d += " L " + (x + dx).toFixed(1) + " " + y.toFixed(1);
+            };
+            const Q = (cx, cy, ex, ey) => {
+              d +=
+                " Q " +
+                (x + cx).toFixed(1) +
+                " " +
+                cy.toFixed(1) +
+                " " +
+                (x + ex).toFixed(1) +
+                " " +
+                ey.toFixed(1);
+            };
+            L(0.24 * s, bl(x + 0.24 * s));
+            Q(
+              0.31 * s,
+              bl(x + 0.31 * s) - a * 0.15,
+              0.38 * s,
+              bl(x + 0.38 * s),
+            );
+            L(0.45 * s, bl(x + 0.45 * s));
+            L(0.485 * s, bl(x + 0.485 * s) + a * 0.13);
+            L(0.535 * s, bl(x + 0.535 * s) - a);
+            L(0.59 * s, bl(x + 0.59 * s) + a * 0.33);
+            L(0.635 * s, bl(x + 0.635 * s));
+            L(0.7 * s, bl(x + 0.7 * s));
+            Q(0.8 * s, bl(x + 0.8 * s) - a * 0.28, 0.9 * s, bl(x + 0.9 * s));
+            L(s, bl(x + s));
+            x += s;
+          }
+          _pk = g.w + "x" + g.h;
+          _pd = d;
+          return d;
+        }
+
+        // ─── FOTO: drag & drop + localStorage ────────────────────────────────────────
+        function putImg(id, file) {
+          if (!file || !/^image\//.test(file.type)) return;
+          const fr = new FileReader();
+          fr.onload = () => {
+            state.imgs[id] = fr.result;
+            try {
+              window.localStorage.setItem(STORE, JSON.stringify(state.imgs));
+            } catch (e) {}
+            refreshImages();
+          };
+          fr.readAsDataURL(file);
+        }
+        function dropTarget(node, id) {
+          node.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            node.classList.add("om-slot--drag");
+          });
+          node.addEventListener("dragleave", () =>
+            node.classList.remove("om-slot--drag"),
+          );
+          node.addEventListener("drop", (e) => {
+            e.preventDefault();
+            node.classList.remove("om-slot--drag");
+            const f =
+              e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            putImg(id, f);
+          });
+          return node;
+        }
+        function pic(id) {
+          const d = DOGS.find((x) => x.id === id);
+          return state.imgs[id] || (d && d.photo) || null;
+        }
+        function bg(id) {
+          const url = pic(id);
+          if (!url) return { display: "none" };
+          const d = DOGS.find((x) => x.id === id);
+          const fit = state.imgs[id] ? "cover" : (d && d.fit) || "contain";
+          const bgColor = state.imgs[id]
+            ? "#f1eee8"
+            : (d && d.bgColor) || "#f1eee8";
+          return {
+            position: "absolute",
+            inset: 0,
+            backgroundImage: 'url("' + url + '")',
+            backgroundSize: fit,
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            backgroundColor: bgColor,
+          };
+        }
+        // tutti gli <div> di sfondo foto registrati, per aggiornarli dopo un drop
+        const imgLayers = [];
+        function imgLayer(id) {
+          const slot = dropTarget(el("div"), id);
+          const layer = el("div");
+          layer.style.cssText = toCss(bg(id));
+          slot.appendChild(layer);
+          imgLayers.push({ id, layer });
+          return { slot, layer };
+        }
+        function refreshImages() {
+          imgLayers.forEach((r) => {
+            r.layer.style.cssText = toCss(bg(r.id));
+          });
+        }
+
+        // ─── INTESTAZIONE E FOOTER DELLA SFIDA ───────────────────────────────────────
+        function challengeHead() {
+          return el(
+            "div",
+            "font-family: 'IBM Plex Mono', monospace; font-size: clamp(12px, 2.6vw, 14px); letter-spacing: 0.12em; text-transform: uppercase; color: #4f6b5e;",
+            L("challenge") + '<span style="margin:0 8px">·</span>' + L("theme"),
+          );
+        }
+
+        // il selettore vive solo sulla homepage: appena si comincia, sparisce
+        function langToggle() {
+          const box = el("div", "display: flex; gap: 6px; flex: none; margin-left: auto;");
+          ["it", "en"].forEach((l) => {
+            const sel = l === lang;
+            const b = el(
+              "button",
+              "font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 5px 11px; border-radius: 3px; cursor: pointer; letter-spacing: 0.1em; border: 1px solid #3ddc84; transition: background 120ms, color 120ms; background: " +
+                (sel ? "#3ddc84" : "transparent") +
+                "; color: " +
+                (sel ? "#05100b" : "#4f6b5e") +
+                ";",
+            );
+            b.type = "button";
+            b.textContent = l.toUpperCase();
+            b.addEventListener("click", () => setLang(l));
+            box.appendChild(b);
+          });
+          return box;
+        }
+
+        function setLang(l) {
+          if (l === lang) return;
+          lang = l;
+          document.documentElement.lang = l;
+          // cambiando lingua il testo digitato riparte da capo
+          state.typed = 0;
+          buildIntro();
+        }
+
+        function challengeFooter() {
+          const box = el(
+            "div",
+            "width: 100%; max-width: 1020px; margin: 0 auto; border-top: 1px solid #17301f; padding-top: 20px; margin-top: 8px;",
+          );
+          box.appendChild(
+            el(
+              "div",
+              "font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.15em; color: #4f6b5e; margin-bottom: 10px; text-transform: uppercase;",
+              "Oh, plot!",
+            ),
+          );
+          box.appendChild(
+            el(
+              "p",
+              "font-size: 16px; line-height: 1.65; color: #dfeee6; max-width: 62ch; margin: 0 0 10px; font-family: 'IBM Plex Mono', monospace;",
+              L("aboutBody"),
+            ),
+          );
+          box.appendChild(
+            el(
+              "div",
+              "font-size: 13px; font-family: 'IBM Plex Mono', monospace; color: #4f6b5e; line-height: 1.6;",
+              L("aboutCredit"),
+            ),
+          );
+
+          const a = el(
+            "a",
+            "display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 13px; font-family: 'IBM Plex Mono', monospace; color: #dfeee6; text-decoration: none; border-bottom: 1px solid #17301f; padding-bottom: 1px;",
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dfeee6" stroke-width="2" style="flex-shrink:0"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#dfeee6" stroke="none"/></svg>' +
+              L("aboutInsta") +
+              " · @plottwist_datavizlab",
+          );
+          a.href = INSTA_URL;
+          a.target = "_blank";
+          a.rel = "noopener";
+          box.appendChild(a);
+          return box;
+        }
+
+        // ─── SCHERMATA: INTRO ────────────────────────────────────────────────────────
+        let introRefs = null;
+        function buildIntro() {
+          app.innerHTML = "";
+          const wrap = el(
+            "div",
+            "min-height: 100dvh; display: flex; flex-direction: column; padding: clamp(24px, 5vw, 72px);",
+          );
+          const center = el(
+            "div",
+            "flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: clamp(28px, 4vh, 46px);",
+          );
+
+          const h1 = el(
+            "h1",
+            "margin: 0; max-width: 20ch; font-family: 'IBM Plex Sans Condensed', 'IBM Plex Mono', sans-serif; font-weight: 700; font-size: clamp(48px, 9vw, 124px); line-height: 0.94; letter-spacing: -0.02em; color: #eafff2; text-wrap: balance;",
+            L("heroTitle"),
+          );
+
+          const p = el(
+            "p",
+            "margin: 0; max-width: 62ch; font-size: clamp(17px, 1.7vw, 21px); line-height: 1.75; color: #a9c4b6; white-space: pre-wrap; text-wrap: pretty;",
+          );
+          const intro = L("intro");
+          const chars = [];
+          for (let i = 0; i < intro.length; i++) {
+            const s = el("span", "opacity:0");
+            s.textContent = intro[i];
+            p.appendChild(s);
+            chars.push(s);
+          }
+
+          const btnWrap = el(
+            "div",
+            "opacity:0; pointer-events:none; transition: opacity 900ms ease-out;",
+          );
+          const btn = el("button");
+          btn.type = "button";
+          btn.className = "om-btn om-btn--start";
+          btn.textContent = L("start");
+          btn.addEventListener("click", start);
+          btnWrap.appendChild(btn);
+
+          center.append(h1, p, btnWrap);
+          const headRow = el(
+            "div",
+            "display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; flex: none;",
+          );
+          headRow.append(challengeHead(), langToggle());
+          wrap.append(headRow, center);
+          app.appendChild(wrap);
+          introRefs = { chars, btnWrap };
+
+          if (typer) clearInterval(typer);
+          typer = setInterval(() => {
+            if (state.typed >= intro.length) {
+              clearInterval(typer);
+              typer = null;
+              introRefs.btnWrap.style.opacity = "1";
+              introRefs.btnWrap.style.pointerEvents = "auto";
+              return;
+            }
+            const s = introRefs.chars[state.typed];
+            if (s) {
+              s.style.opacity = "1";
+              s.style.transition = "opacity 320ms ease-out";
+            }
+            state.typed += 1;
+          }, 45);
+        }
+
+        // ─── SCHERMATA: RIPRODUZIONE ─────────────────────────────────────────────────
+        let R = null; // riferimenti DOM della schermata run
+        let markerEls = []; // segnaposto già rivelati
+        let doneEl = null;
+        let lastGeoKey = "";
+
+        function buildRun() {
+          app.innerHTML = "";
+          imgLayers.length = 0;
+          markerEls = [];
+          doneEl = null;
+          lastGeoKey = "";
+
+          app.style.overflow = "hidden";
+          const run = el(
+            "div",
+            "height: 100dvh; display: flex; flex-direction: column; padding: clamp(16px, 3vw, 44px); gap: clamp(14px, 2vh, 26px); overflow-y: hidden;",
+          );
+
+          // orologio
+          const head = el(
+            "div",
+            "display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; flex: none;",
+          );
+          const headCol = el(
+            "div",
+            "display: flex; flex-direction: column; gap: 8px;",
+          );
+          const clock = el(
+            "span",
+            "font-family: 'IBM Plex Mono', monospace; font-size: clamp(36px, 6.4vw, 78px); line-height: 1; letter-spacing: -0.02em; color: #eafff2; font-variant-numeric: tabular-nums;",
+          );
+          headCol.appendChild(clock);
+          head.appendChild(headCol);
+
+          // corpo: bpm + tracciato
+          const body = el(
+            "div",
+            "flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2vh, 22px); min-height: 0; padding: clamp(12px, 3vh, 34px) 0;",
+          );
+
+          const bpmBox = el(
+            "div",
+            "display: flex; flex-direction: column; align-items: center; gap: 6px;",
+          );
+          const bpmLabel = el(
+            "span",
+            "font-size: 14px; letter-spacing: 0.26em; text-transform: uppercase; color: #4f6b5e;",
+          );
+          const bpmRow = el(
+            "span",
+            "display: flex; align-items: center; gap: 12px;",
+          );
+          const beat = el(
+            "span",
+            "width: 9px; height: 9px; border-radius: 50%; background: #5cffa8; box-shadow: 0 0 14px #3ddc84; animation: om-beat 0.92s ease-out infinite;",
+          );
+          const bpmVal = el(
+            "span",
+            "font-size: clamp(34px, 4.8vw, 58px); line-height: 1; color: #5cffa8; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;",
+          );
+          bpmRow.append(beat, bpmVal);
+          bpmBox.append(bpmLabel, bpmRow);
+
+          const wrap = el(
+            "div",
+            "position: relative; width: 100%; flex: 1; min-height: 0;",
+          );
+          const svg = sv("svg", { width: "100%", preserveAspectRatio: "none" });
+          svg.style.display = "block";
+
+          const defs = sv("defs");
+          const clip = sv("clipPath", { id: "om-reveal" });
+          const clipRect = sv("rect", { x: 0, y: 0, width: 0, height: 0 });
+          clip.appendChild(clipRect);
+          defs.appendChild(clip);
+          svg.appendChild(defs);
+
+          const gGrid = sv("g");
+          const midline = sv("line", {
+            stroke: "#1d3b2c",
+            "stroke-width": 1,
+            "stroke-dasharray": "2 5",
+          });
+          const glow = sv("path", {
+            fill: "none",
+            stroke: "#2fd47a",
+            "stroke-width": 10,
+            "stroke-linejoin": "round",
+            opacity: 0.16,
+            "clip-path": "url(#om-reveal)",
+          });
+          glow.style.filter = "blur(7px)";
+          const line = sv("path", {
+            fill: "none",
+            stroke: "#5cffa8",
+            "stroke-width": 2.2,
+            "stroke-linejoin": "round",
+            "stroke-linecap": "round",
+            "clip-path": "url(#om-reveal)",
+          });
+          const gBlip = sv("g");
+          const blipLine = sv("line", {
+            stroke: "#5cffa8",
+            "stroke-width": 1,
+            opacity: 0.28,
+          });
+          const blipDot = sv("circle", { r: 4, fill: "#eafff2" });
+          blipDot.style.filter = "drop-shadow(0 0 8px #5cffa8)";
+          gBlip.append(blipLine, blipDot);
+
+          svg.append(gGrid, midline, glow, line, gBlip);
+          wrap.appendChild(svg);
+          body.append(bpmBox, wrap);
+
+          run.append(head, body);
+          app.appendChild(run);
+
+          R = {
+            run,
+            head,
+            body,
+            clock,
+            bpmLabel,
+            bpmVal,
+            wrap,
+            svg,
+            clipRect,
+            gGrid,
+            midline,
+            glow,
+            line,
+            gBlip,
+            blipLine,
+            blipDot,
+          };
+        }
+
+        function addMarker(d, g) {
+          const holder = el("div");
+          const lineEl = el("div");
+          const thumbEl = el("div");
+          const { slot } = imgLayer(d.id);
+          slot.className = "om-slot";
+          slot.style.cssText =
+            "position: relative; width: 100%; height: 100%; border: 1px solid #ffb03a;";
+          const label = el(
+            "span",
+            "position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.14em; color: #ffb03a; white-space: nowrap;",
+          );
+          label.textContent = d.t;
+          thumbEl.append(slot, label);
+          holder.append(lineEl, thumbEl);
+          R.wrap.appendChild(holder);
+          const rec = { d, lineEl, thumbEl };
+          markerEls.push(rec);
+          placeMarker(rec, g);
+        }
+
+        function placeMarker(rec, g) {
+          const x = xOf(rec.d.m, g);
+          const top = g.mid + g.lift;
+          rec.lineEl.style.cssText = toCss({
+            position: "absolute",
+            left: x + "px",
+            top: g.mid + "px",
+            width: "1px",
+            height: g.lift + "px",
+            background:
+              "linear-gradient(to bottom, rgba(255,176,58,0.15), #ffb03a)",
+          });
+          rec.thumbEl.style.cssText = toCss({
+            position: "absolute",
+            left: x + "px",
+            top: top + "px",
+            width: g.thumb + "px",
+            height: g.thumb + "px",
+            transform: "translateX(-50%)",
+          });
+        }
+
+        // ─── SCHERMATA: ESITO ────────────────────────────────────────────────────────
+        function buildDone() {
+          const box = el(
+            "div",
+            "display: flex; flex-direction: column; align-items: center; gap: clamp(18px, 3vh, 30px); animation: om-rise 700ms ease-out both;",
+          );
+
+          const titleWrap = el(
+            "div",
+            "width: 100%; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2vh, 22px); padding-top: clamp(10px, 2vh, 22px); border-top: 1px solid #17301f;",
+          );
+          titleWrap.appendChild(
+            el(
+              "h2",
+              "margin: 0; text-align: center; font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 700; font-size: clamp(32px, 5vw, 66px); line-height: 0.98; letter-spacing: -0.02em; color: #eafff2;",
+              L("doneTitle"),
+            ),
+          );
+
+          const grid = el(
+            "div",
+            "width: 100%; max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1px; background: #17301f; border: 1px solid #17301f;",
+          );
+          DOGS.forEach((d) => {
+            const cell = el(
+              "div",
+              "background: #05100b; padding: 16px 18px; display: flex; gap: 15px; align-items: center;",
+            );
+            const { slot } = imgLayer(d.id);
+            slot.className = "om-slot";
+            slot.style.cssText =
+              "position: relative; flex: none; width: 80px; height: 80px; border: 1px solid #3d3524;";
+            const txt = el(
+              "div",
+              "display: flex; flex-direction: column; gap: 3px; min-width: 0;",
+            );
+            const l1 = el(
+              "span",
+              "font-size: 14px; color: #ffb03a; letter-spacing: 0.12em;",
+            );
+            l1.textContent = d.t + " · " + d.peak + " bpm";
+            const l2 = el(
+              "span",
+              "font-size: 19px; color: #dfeee6; line-height: 1.25;",
+            );
+            l2.textContent = tx(d.breed);
+            const l3 = el(
+              "span",
+              "font-size: 15px; color: #6f8c7d; line-height: 1.5; text-wrap: pretty;",
+            );
+            l3.textContent = tx(d.note);
+            txt.append(l1, l2, l3);
+            cell.append(slot, txt);
+            grid.appendChild(cell);
+          });
+
+          const stats = el(
+            "div",
+            "display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: clamp(16px, 3vw, 44px); font-size: 15px; color: #4f6b5e; letter-spacing: 0.06em;",
+            L("stats"),
+          );
+          stats.appendChild(
+            el(
+              "span",
+              "font-size: 11px; line-height: 1.4; color: #4f6b5e; letter-spacing: 0.02em; max-width: 36ch; text-wrap: pretty;",
+              L("disclaimer"),
+            ),
+          );
+
+          box.append(titleWrap, grid, stats, challengeFooter());
+
+          // a partita finita l'orologio è fermo e ridondante: sparisce e tutto risale
+          R.head.style.display = "none";
+
+          // il tracciato smette di contendere l'altezza al riepilogo: prende la sua
+          // altezza naturale e il resto della pagina scorre sotto
+          const compact = state.w < 700;
+          R.body.style.flex = "none";
+          R.wrap.style.flex = "none";
+          R.wrap.style.height = (compact ? 290 : 350) + "px";
+          R.run.style.height = "auto";
+          R.run.style.minHeight = "100dvh";
+          R.run.style.overflowY = "visible";
+          app.style.overflow = "visible";
+
+          R.run.appendChild(box);
+          doneEl = box;
+        }
+
+        // ─── SOVRAIMPRESSIONE: AVVISTAMENTO ──────────────────────────────────────────
+        let E = null;
+        function buildEnc() {
+          const root = el(
+            "div",
+            "position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden;",
+          );
+          const dim = el("div");
+          root.appendChild(dim);
+          root.appendChild(
+            el(
+              "div",
+              "position: absolute; inset: 0; background: #cfeede; animation: om-soft 760ms ease-out both;",
+            ),
+          );
+          root.appendChild(
+            el(
+              "div",
+              "position: absolute; left: 0; right: 0; top: 0; height: 50.5%; background: #05100b; border-bottom: 1px solid #17301f; animation: om-shut-top 1000ms cubic-bezier(0.4,0,0.2,1) both;",
+            ),
+          );
+          root.appendChild(
+            el(
+              "div",
+              "position: absolute; left: 0; right: 0; bottom: 0; height: 50.5%; background: #05100b; border-top: 1px solid #17301f; animation: om-shut-bot 1000ms cubic-bezier(0.4,0,0.2,1) both;",
+            ),
+          );
+          root.appendChild(
+            el(
+              "div",
+              "position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, rgba(92,255,168,0.14), transparent); height: 40%; animation: om-sweep 1200ms ease-in-out both;",
+            ),
+          );
+          root.appendChild(
+            el(
+              "div",
+              "position: absolute; top: 50%; left: 50%; width: 46vmin; height: 10vmin; border: 1px dashed rgba(255,176,58,0.32); border-radius: 50%; transform: translate(-50%, -50%) translateY(15vmin);",
+            ),
+          );
+
+          const spin = el("div");
+          const card = el(
+            "div",
+            "position: relative; width: clamp(222px, 46.5vmin, 396px); aspect-ratio: 1; border: 2px solid #ffb03a; background: repeating-linear-gradient(135deg, rgba(255,176,58,0.2) 0 9px, rgba(255,176,58,0.05) 9px 18px), #0b1a12; box-shadow: 0 0 90px rgba(255,176,58,0.22); display: flex; align-items: center; justify-content: center; overflow: hidden;",
+          );
+          const cardImg = el("div");
+          const cardNo = el(
+            "span",
+            "font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,176,58,0.7);",
+            L("photo"),
+          );
+          card.append(cardImg, cardNo);
+          spin.appendChild(card);
+          root.appendChild(spin);
+
+          E = { root, dim, spin, cardImg, cardNo, scene: null };
+          document.body.appendChild(root);
+        }
+
+        function buildEncScene(dog) {
+          const gauge = el(
+            "div",
+            "position: absolute; top: clamp(18px, 5vh, 52px); left: clamp(18px, 5vw, 56px); min-width: 260px; border: 1px solid #1d3b2c; background: #071410; padding: 14px 17px; display: flex; flex-direction: column; gap: 10px; animation: om-rise 240ms ease-out both;",
+          );
+          const gRow = el(
+            "div",
+            "display: flex; justify-content: space-between; align-items: baseline; gap: 16px;",
+          );
+          gRow.appendChild(
+            el(
+              "span",
+              "font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; color: #4f6b5e;",
+              L("heart"),
+            ),
+          );
+          const gVal = el(
+            "span",
+            "font-size: 24px; color: #5cffa8; font-variant-numeric: tabular-nums;",
+          );
+          gRow.appendChild(gVal);
+          const track = el(
+            "div",
+            "position: relative; height: 7px; background: #0f2418; border: 1px solid #17301f;",
+          );
+          const fill = el("div");
+          track.appendChild(fill);
+          gauge.append(gRow, track);
+
+          const cap = el(
+            "div",
+            "position: absolute; left: 50%; bottom: clamp(18px, 5vh, 52px); transform: translateX(-50%); width: min(880px, 92vw); border: 2px solid #3ddc84; background: #071410; padding: clamp(16px, 2.2vw, 24px) clamp(18px, 2.8vw, 30px); display: flex; flex-direction: column; gap: 9px; box-shadow: 0 0 70px rgba(5,16,11,0.8); animation: om-rise-x 240ms ease-out both;",
+          );
+          const capTime = el(
+            "span",
+            "font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: #ffb03a;",
+          );
+          capTime.textContent = dog.t;
+          const capLine = el(
+            "span",
+            "font-family: 'IBM Plex Sans Condensed', sans-serif; font-weight: 700; font-size: clamp(26px, 4vw, 50px); line-height: 1.1; color: #eafff2; text-wrap: pretty;",
+          );
+          const capTyped = el("span");
+          const caret = el(
+            "span",
+            "display: inline-block; width: 9px; height: 0.86em; margin-left: 4px; background: #5cffa8; animation: om-caret 0.9s steps(1,end) infinite;",
+          );
+          capLine.append(capTyped, caret);
+          cap.append(capTime, capLine);
+
+          E.root.append(gauge, cap);
+          E.scene = { gauge, gVal, fill, cap, capTyped, note: null };
+        }
+
+        function destroyEnc() {
+          if (E) {
+            E.root.remove();
+            E = null;
+          }
+        }
+
+        // ─── CICLO ───────────────────────────────────────────────────────────────────
+        function measure() {
+          const w = Math.max(
+            320,
+            Math.round(
+              R && R.wrap ? R.wrap.clientWidth : window.innerWidth - 80,
+            ),
+          );
+          const hAvail = R && R.wrap ? Math.round(R.wrap.clientHeight) : 0;
+          if (w !== state.w || Math.abs(hAvail - state.hAvail) > 2) {
+            state.w = w;
+            state.hAvail = hAvail;
+          }
+        }
+
+        function paintGeo(g) {
+          const key = g.w + "x" + g.h;
+          if (key === lastGeoKey) return;
+          lastGeoKey = key;
+
+          R.svg.setAttribute("height", g.h);
+          R.svg.setAttribute("viewBox", "0 0 " + g.w + " " + g.h);
+          R.clipRect.setAttribute("height", g.h);
+
+          let grid = "";
+          if (PROPS.showGrid) {
+            const step = (g.x1 - g.x0) / (SPAN * 4);
+            for (let i = 0; i <= SPAN * 4; i++) {
+              const x = (g.x0 + i * step).toFixed(1);
+              grid +=
+                '<line x1="' +
+                x +
+                '" y1="0" x2="' +
+                x +
+                '" y2="' +
+                g.h +
+                '" stroke="' +
+                (i % 4 === 0 ? "#173a26" : "#0e2216") +
+                '" stroke-width="1"></line>';
+            }
+            for (let y = g.h % 34; y < g.h; y += 34) {
+              grid +=
+                '<line x1="0" y1="' +
+                y +
+                '" x2="' +
+                g.w +
+                '" y2="' +
+                y +
+                '" stroke="#0f2418" stroke-width="1"></line>';
+            }
+          }
+          R.gGrid.innerHTML = grid;
+
+          R.midline.setAttribute("x1", g.x0.toFixed(1));
+          R.midline.setAttribute("x2", g.x1.toFixed(1));
+          R.midline.setAttribute("y1", g.mid.toFixed(1));
+          R.midline.setAttribute("y2", g.mid.toFixed(1));
+
+          const d = path(g);
+          R.glow.setAttribute("d", d);
+          R.line.setAttribute("d", d);
+
+          R.blipLine.setAttribute("y1", 0);
+          R.blipLine.setAttribute("y2", g.h);
+          R.blipDot.setAttribute("cy", g.mid.toFixed(1));
+
+          markerEls.forEach((rec) => placeMarker(rec, g));
+        }
+
+        function paint() {
+          const g = geo();
+          paintGeo(g);
+
+          const s = state;
+          const isDone = s.phase === "done";
+
+          // orologio
+          const tc = Math.min(10, s.t);
+          const mm = Math.min(20, 10 + Math.floor(tc));
+          const ss = Math.floor((tc - Math.floor(tc)) * 60);
+          R.clock.textContent =
+            "17:" + (mm < 10 ? "0" + mm : mm) + ":" + (ss < 10 ? "0" + ss : ss);
+
+          R.bpmLabel.textContent = isDone ? L("peak") : L("bpm");
+          R.bpmVal.textContent = isDone ? 80 : Math.round(bpmAt(s.t));
+
+          // avanzamento del tracciato
+          const revealX = Math.max(0, Math.min(g.x1, xOf(s.t, g)));
+          R.clipRect.setAttribute("width", revealX.toFixed(1));
+          R.gBlip.style.display = isDone ? "none" : "";
+          if (!isDone) {
+            R.blipLine.setAttribute("x1", revealX.toFixed(1));
+            R.blipLine.setAttribute("x2", revealX.toFixed(1));
+            R.blipDot.setAttribute("cx", revealX.toFixed(1));
+          }
+
+          // segnaposto mancanti
+          while (markerEls.length < s.revealed)
+            addMarker(DOGS[markerEls.length], g);
+
+          if (isDone && !doneEl) buildDone();
+
+          paintEnc(g);
+        }
+
+        function paintEnc(g) {
+          const s = state;
+          if (s.phase !== "enc") {
+            destroyEnc();
+            return;
+          }
+          const dog = DOGS[s.encIdx];
+          if (!E) {
+            buildEnc();
+            const st = bg(dog.id);
+            E.cardImg.style.cssText = toCss(st);
+            E.cardNo.style.display = pic(dog.id) ? "none" : "";
+          }
+
+          const elp = s.encEl;
+          const vw = window.innerWidth,
+            vh = window.innerHeight;
+          const y0 = -vh * 0.075;
+          const steps = Math.max(6, PROPS.stopMotionSteps);
+
+          E.dim.style.cssText = toCss({
+            position: "absolute",
+            inset: 0,
+            background:
+              "rgba(5,16,11," +
+              (0.95 * Math.min(1, elp / 500)).toFixed(3) +
+              ")",
+          });
+
+          const k = Math.floor(elp / 110);
+          const base = "translate(-50%, -50%) ";
+          const dir = DIRS[s.encIdx % DIRS.length];
+          let spinStyle;
+          if (elp < ENC.spin1) {
+            const u = Math.min(
+              1,
+              Math.max(
+                0,
+                Math.floor(
+                  (elp - ENC.spin0) / ((ENC.spin1 - ENC.spin0) / steps),
+                ) /
+                  (steps - 1),
+              ),
+            );
+            const e = 1 - Math.pow(1 - u, 2.4);
+            const rot = Math.round((dir.sp * 680 * (1 - e)) / 20) * 20;
+            const sc = 0.16 + 0.84 * e;
+            spinStyle = {
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform:
+                base +
+                "translate(" +
+                ((1 - e) * vw * dir.x).toFixed(1) +
+                "px," +
+                (y0 + (1 - e) * vh * dir.y).toFixed(1) +
+                "px) rotate(" +
+                rot +
+                "deg) scale(" +
+                sc.toFixed(3) +
+                ")",
+              opacity: elp < ENC.spin0 ? 0 : 1,
+            };
+          } else if (elp < ENC.dock) {
+            spinStyle = {
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform:
+                base +
+                "translate(0px," +
+                y0.toFixed(1) +
+                "px) rotate(" +
+                (k % 2 ? 1.2 : -1.2) +
+                "deg)",
+            };
+          } else {
+            const u = Math.min(1, (elp - ENC.dock) / (ENC.end - ENC.dock));
+            const e = u * u;
+            const r = R.wrap ? R.wrap.getBoundingClientRect() : null;
+            const tx = r ? r.left + xOf(dog.m, g) - vw / 2 : 0;
+            const ty = r ? r.top + g.mid + g.lift + g.thumb / 2 - vh / 2 : 0;
+            spinStyle = {
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform:
+                base +
+                "translate(" +
+                (tx * e).toFixed(1) +
+                "px," +
+                (y0 * (1 - e) + ty * e).toFixed(1) +
+                "px) rotate(" +
+                Math.round((dir.sp * 160 * e) / 20) * 20 +
+                "deg) scale(" +
+                (1 - 0.84 * e).toFixed(3) +
+                ")",
+              opacity: (1 - u * 0.55).toFixed(2),
+            };
+          }
+          E.spin.style.cssText = toCss(spinStyle);
+
+          const sceneOn = elp >= ENC.scene && elp < ENC.dock + 220;
+          if (sceneOn && !E.scene) buildEncScene(dog);
+          if (!sceneOn && E.scene) {
+            E.scene.gauge.remove();
+            E.scene.cap.remove();
+            E.scene = null;
+          }
+
+          if (E.scene) {
+            const typedChars = Math.max(0, Math.floor((elp - ENC.type) / 26));
+            const appear = tx(dog.appear);
+            E.scene.capTyped.textContent = appear.slice(0, typedChars);
+            if (typedChars >= appear.length && !E.scene.note) {
+              const n = el(
+                "span",
+                "font-size: 20px; line-height: 1.5; color: #a9c4b6; animation: om-rise 200ms ease-out both;",
+              );
+              n.textContent = tx(dog.note);
+              E.scene.cap.appendChild(n);
+              E.scene.note = n;
+            }
+            const gu = Math.min(1, Math.max(0, (elp - ENC.scene) / 700));
+            const gauge = BASE + (dog.peak - BASE) * gu;
+            const pct = Math.max(4, Math.min(100, ((gauge - 40) / 55) * 100));
+            E.scene.gVal.textContent = Math.round(gauge);
+            E.scene.fill.style.cssText = toCss({
+              position: "absolute",
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: pct.toFixed(1) + "%",
+              background: gauge >= BASE ? "#5cffa8" : "#6f8c7d",
+              transition: "width 120ms linear",
+            });
+          }
+        }
+
+        function tick(now) {
+          const dt = Math.min(50, now - last) / 1000;
+          last = now;
+          const s = state;
+          if (s.phase === "play") {
+            const dur = Math.max(12, PROPS.playbackSeconds);
+            // partenza rallentata: si capisce cosa si sta guardando prima del primo cane
+            const t = s.t + dt * (SPAN / dur) * (s.t < 0 ? LEAD : 1);
+            const next = DOGS[s.revealed];
+            if (next && t >= next.m) {
+              encStart = now;
+              s.t = next.m;
+              s.phase = "enc";
+              s.encIdx = s.revealed;
+              s.encEl = 0;
+            } else if (t >= DOM1) {
+              s.t = DOM1;
+              s.phase = "done";
+            } else {
+              s.t = t;
+            }
+          } else if (s.phase === "enc") {
+            const elp = now - encStart;
+            if (elp >= ENC.end) {
+              s.phase = "play";
+              s.revealed += 1;
+              s.encIdx = -1;
+              s.encEl = 0;
+            } else s.encEl = elp;
+          }
+          measure();
+          paint();
+          raf = requestAnimationFrame(tick);
+        }
+
+        function start() {
+          if (raf) cancelAnimationFrame(raf);
+          if (typer) {
+            clearInterval(typer);
+            typer = null;
+          }
+          destroyEnc();
+          state.phase = "play";
+          state.t = DOM0;
+          state.revealed = 0;
+          state.encIdx = -1;
+          state.encEl = 0;
+          buildRun();
+          measure();
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+
+        window.addEventListener("resize", () => {
+          measure();
+          if (R) paint();
+        });
+        buildIntro();
+      })();
+    </script>
+  </body>
+</html>
