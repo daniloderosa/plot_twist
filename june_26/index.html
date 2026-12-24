@@ -611,7 +611,12 @@
       };
 
       // ─── STATE ───────────────────────────────────────────────────────────────────
-      let lang = "it";
+      // Lingua iniziale: ?lang=en in fondo all'indirizzo apre in inglese;
+      // senza parametro, o con qualunque altro valore, si parte in italiano.
+      let lang =
+        new URLSearchParams(window.location.search).get("lang") === "en"
+          ? "en"
+          : "it";
       let difficolta = "normale";
       let state = fresh();
 
