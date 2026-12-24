@@ -8,6 +8,7 @@ Una cartella per ogni mese, ogni cartella è una pagina statica autonoma.
 | Mese | Progetto | Tema |
 | --- | --- | --- |
 | Agosto 2026 | [Dieci minuti fermo a osservare](august_26/) | people watching |
+| Settembre 2026 | [Long way to a good show](september_26/) | destinazioni da sogno |
 
 ## Agosto 2026 — Dieci minuti fermo a osservare
 
@@ -23,6 +24,13 @@ nel browser (`localStorage`).
 Nessuna dipendenza, nessun build step: HTML, CSS e JavaScript vanilla.
 `dieci-minuti.dc.html` è il canvas Claude Design da cui è partito il progetto,
 conservato come sorgente (non è la pagina da aprire).
+
+## Settembre 2026 — Long way to a good show
+
+Un grafico statico: otto destinazioni da sogno, la distanza da Torino e la
+probabilità (inventata) di vederci un concerto di Kendrick Lamar. Il grafico è
+un'immagine, in inglese; testi, tabella e descrizione sono in due lingue dentro
+`september_26/index.html`.
 
 ## Lingua
 
