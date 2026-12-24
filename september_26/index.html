@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Long way to a good show — Oh, plot! settembre 2026</title>
+    <meta
+      name="description"
+      content="Otto destinazioni da sogno, misurate in chilometri da Torino e in probabilità (inventate) di vederci un concerto di Kendrick Lamar."
+    />
+    <meta property="og:title" content="Long way to a good show" />
+    <meta
+      property="og:description"
+      content="Otto destinazioni da sogno, misurate in chilometri da Torino e in probabilità (inventate) di vederci un concerto di Kendrick Lamar."
+    />
+    <meta
+      property="og:image"
+      content="https://daniloderosa.github.io/plot_twist/september_26/long-way-to-a-good-show.jpg"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Colori e carattere sono quelli del grafico */
+      :root {
+        --bg: #f3ede2;
+        --ink: #2e2823;
+        --soft: #6b6155;
+        --line: #d8ccb6;
+        --accent: #a04a33;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Patrick Hand", "Comic Sans MS", cursive;
+        font-size: 18px;
+        line-height: 1.5;
+      }
+      a {
+        color: var(--accent);
+      }
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px clamp(16px, 4vw, 48px) 48px;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 24px;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--soft);
+      }
+      .lang button {
+        min-width: 44px;
+        min-height: 44px;
+        border: 0;
+        background: none;
+        font: inherit;
+        letter-spacing: inherit;
+        color: var(--soft);
+        cursor: pointer;
+      }
+      .lang button[aria-pressed="true"] {
+        color: var(--ink);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible,
+      .chart:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      /* Il titolo si legge gia nel grafico: qui resta per i lettori di schermo */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .intro {
+        max-width: 62ch;
+        margin: 16px 0;
+        font-size: 20px;
+      }
+      /* Su schermi stretti il grafico non si rimpicciolisce: si scorre di lato */
+      .chart {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+      }
+      .chart img {
+        display: block;
+        width: 100%;
+        min-width: 1000px;
+        height: auto;
+      }
+      .hint {
+        display: none;
+        margin: 0 0 8px;
+        color: var(--soft);
+      }
+      @media (max-width: 1031px) {
+        .hint {
+          display: block;
+        }
+      }
+      summary {
+        display: inline-block;
+        min-height: 44px;
+        padding: 10px 0;
+        color: var(--accent);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 560px;
+      }
+      th,
+      td {
+        padding: 6px 12px 6px 0;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      th + th,
+      td + td {
+        text-align: right;
+      }
+      footer {
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        color: var(--soft);
+      }
+      footer p {
+        margin: 0 0 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <span data-t="challenge"></span>
+        <div class="lang" role="group" aria-label="Lingua / Language">
+          <button type="button" data-lang="it">IT</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+      </header>
+
+      <main>
+        <h1 class="sr-only">Long way to a good show</h1>
+        <p class="intro" data-t="intro"></p>
+        <p class="hint" data-t="hint"></p>
+        <div class="chart" tabindex="0" role="region" id="chart">
+          <img
+            id="chart-img"
+            src="long-way-to-a-good-show.jpg"
+            width="1920"
+            height="1240"
+            alt=""
+          />
+        </div>
+        <details>
+          <summary data-t="dataTitle"></summary>
+          <table>
+            <thead>
+              <tr>
+                <th data-t="colPlace"></th>
+                <th data-t="colKm"></th>
+                <th data-t="colOdds"></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </details>
+      </main>
+
+      <footer>
+        <p data-t="about"></p>
+        <a
+          href="https://www.plottwistdatavizlab.com"
+          target="_blank"
+          rel="noopener"
+          data-t="aboutLink"
+        ></a>
+      </footer>
+    </div>
+
+    <script>
+      // ─── TESTI ─── per cambiarli basta intervenire qui, nelle due lingue.
+      const T = {
+        it: {
+          challenge:
+            "Oh, plot! · Una sfida di Plot Twist Dataviz Lab · Settembre 2026",
+          intro:
+            "Otto destinazioni da sogno: quanto sono lontane da Torino e quante probabilità ci sono di vederci un concerto di Kendrick Lamar. I chilometri sono indicativi, le probabilità me le sono inventate.",
+          hint: "Scorri il grafico di lato →",
+          chart: "Grafico, scorrevole in orizzontale",
+          alt: "Grafico: le calamite di otto destinazioni disposte su un metro che misura i chilometri da Torino. Più l'asta è alta, più è probabile un concerto di Kendrick Lamar. Il Canada è al 100%, l'Alto Adige al 5%. I valori sono nella tabella sotto.",
+          dataTitle: "Leggi i dati in tabella",
+          colPlace: "Destinazione",
+          colKm: "Km da Torino",
+          colOdds: "Probabilità",
+          about:
+            "Oh, plot! è la sfida mensile di dataviz di Plot Twist Dataviz Lab. Il tema di settembre 2026 è “destinazioni da sogno”.",
+          aboutLink: "Scopri Plot Twist Dataviz Lab ↗",
+        },
+        en: {
+          challenge:
+            "Oh, plot! · A challenge by Plot Twist Dataviz Lab · September 2026",
+          intro:
+            "Eight dream destinations: how far they are from Turin, and the odds of catching a Kendrick Lamar show there. Distances are approximate, and I completely made up the odds.",
+          hint: "Scroll the chart sideways →",
+          chart: "Chart, scrolls horizontally",
+          alt: "Chart: magnets of eight destinations placed along a tape measure showing kilometers from Turin. The taller the stem, the higher the odds of a Kendrick Lamar show. Canada is at 100%, South Tyrol at 5%. All values are in the table below.",
+          dataTitle: "Read the data as a table",
+          colPlace: "Destination",
+          colKm: "Km from Turin",
+          colOdds: "Odds",
+          about:
+            "Oh, plot! is the monthly dataviz challenge by Plot Twist Dataviz Lab. The September 2026 theme is “dream destinations”.",
+          aboutLink: "Discover Plot Twist Dataviz Lab ↗",
+        },
+      };
+
+      // ─── DATI ─── gli stessi del grafico: nome it, nome en, km, probabilità %
+      const DATA = [
+        ["Alto Adige", "South Tyrol", 330, 5],
+        ["Norvegia", "Norway", 1700, 70],
+        ["Madeira", "Madeira", 2500, 40],
+        ["Islanda", "Iceland", 2800, 15],
+        ["Mauritania", "Mauritania", 3700, 50],
+        ["Canada", "Canada", 6200, 100],
+        ["Cina", "China", 8200, 80],
+        ["Uruguay", "Uruguay", 11000, 50],
+      ];
+
+      function setLang(lang) {
+        const t = T[lang];
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-t]").forEach((el) => {
+          el.textContent = t[el.dataset.t];
+        });
+        document.getElementById("chart-img").alt = t.alt;
+        document.getElementById("chart").setAttribute("aria-label", t.chart);
+        document.getElementById("rows").innerHTML = DATA.map(
+          ([it, en, km, odds]) =>
+            `<tr><td>${lang === "it" ? it : en}</td>` +
+            `<td>${km.toLocaleString(lang, { useGrouping: "always" })}</td>` +
+            `<td>${odds}%</td></tr>`,
+        ).join("");
+        document.querySelectorAll("[data-lang]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+          b.onclick = () => setLang(b.dataset.lang);
+        });
+      }
+
+      // Lingua iniziale: ?lang=en in fondo all'indirizzo apre in inglese;
+      // senza parametro, o con qualunque altro valore, si parte in italiano.
+      setLang(
+        new URLSearchParams(window.location.search).get("lang") === "en"
+          ? "en"
+          : "it",
+      );
+    </script>
+  </body>
+</html>
