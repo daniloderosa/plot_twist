@@ -373,7 +373,12 @@
         };
         const INSTA_URL = "https://www.instagram.com/plottwist_datavizlab/";
 
-        let lang = "it";
+        // Lingua iniziale: ?lang=en in fondo all'indirizzo apre in inglese;
+        // senza parametro, o con qualunque altro valore, si parte in italiano.
+        let lang =
+          new URLSearchParams(window.location.search).get("lang") === "en"
+            ? "en"
+            : "it";
         function L(k) {
           return T[lang][k];
         }
@@ -1527,6 +1532,7 @@
           measure();
           if (R) paint();
         });
+        document.documentElement.lang = lang;
         buildIntro();
       })();
     </script>

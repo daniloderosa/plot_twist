@@ -24,6 +24,11 @@ Nessuna dipendenza, nessun build step: HTML, CSS e JavaScript vanilla.
 `dieci-minuti.dc.html` è il canvas Claude Design da cui è partito il progetto,
 conservato come sorgente (non è la pagina da aprire).
 
+## Lingua
+
+Le pagine si aprono in italiano. Con `?lang=en` in fondo all'indirizzo si aprono
+in inglese, per esempio `august_26/?lang=en`.
+
 ## Sviluppo in locale
 
 Serve un server statico — aprendo i file con `file://` le foto non si caricano.
